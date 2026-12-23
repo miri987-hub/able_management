@@ -293,6 +293,11 @@
   .rbd{position:fixed; inset:0; background:rgba(12,30,66,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:16px;} .rbd.show{display:flex;} .rsheet{background:#fff; border-radius:18px; padding:20px; width:100%; max-width:440px;}
   .field .hr-grid label,.field .chk{color:var(--ink);}
   @media (max-width:640px){ .cal-grid{gap:3px; grid-template-columns:repeat(7,minmax(0,1fr));} .cal-cell{padding:3px;} .tt-cell{white-space:normal; padding:2px 3px;} .app{padding-left:10px; padding-right:10px;} header.top,nav.tabs{margin-left:-10px; margin-right:-10px;} .panel{padding:14px 10px;} table:not(.rg-t){display:block; overflow-x:auto;} .rg-t td{padding:6px 4px;} }
+  .mv-list{ display:grid; gap:8px; max-height:52vh; overflow:auto; }
+  .mv-row{ display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .mv-name{ cursor:pointer; } .mv-name input{ width:17px; height:17px; vertical-align:-3px; margin-right:4px; }
+  .mv-info{ grid-column:1/-1; grid-row:2; font-size:13px; } .mv-row select{ grid-column:2; grid-row:1; border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  .mv-warn{ grid-column:1/-1; font-size:12.5px; font-weight:700; color:#A33A2C; } .mv-warn:empty{ display:none; }
 </style>
 </head>
 <body>
@@ -1282,6 +1287,7 @@ function render(){
   if(currentTab==='avail') content.innerHTML = '', renderAvail(content);
   if(currentTab==='students') content.innerHTML = '', renderStudents(content);
   if(currentTab==='teachers') content.innerHTML = '', renderTeachers(content);
+  setTimeout(askMove, 300);
 }
 
 function renderRoleSelect(){
@@ -3593,6 +3599,93 @@ function renderTeachers(root){
       saveData(); render(); toast('삭제했어요.');
     };
   });
+}
+
+// ---------------- 아르떼에 있던 연기·뮤지컬 학생 한 번에 옮기기 (한 번만) ----------------
+// 아르떼 스케줄('academy-data-v1')은 읽기만 해요. 거기 기록은 지우거나 바꾸지 않아요.
+// 옮긴 학생·수업은 번호(id)가 정해져 있어서, 두 사람이 동시에 눌러도 두 번 들어가지 않아요.
+const MOVE_FROM = 'academy-data-v1', MOVE_TEACHERS = ['이지원'], MOVE_ACT = ['acting_audition','acting_hobby','musical_audition','musical_hobby'];
+let moveAsked = false;
+const mvNm = n=> String(n||'').replace(/\s+/g,'');
+function movePlan(A){
+  const at = {}; (A.teachers||[]).forEach(t=> at[t.id]=mvNm(t.name));
+  const mine = {}; data.teachers.forEach(t=>{ const n=mvNm(t.name); if(MOVE_TEACHERS.includes(n) && !t.retired) mine[n]=t.id; });
+  const by = {}; (A.sessions||[]).forEach(x=> (by[x.studentId]=by[x.studentId]||[]).push(x));
+  const today = todayStr(), rows = [], have = [], others = [];
+  (A.students||[]).filter(s=> !s.deleted && (s.subjects||[]).some(k=>MOVE_ACT.includes(k))).forEach(s=>{
+    const L = (by[s.id]||[]).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)), live = L.filter(x=>x.status!=='delayed_moved');
+    if(data.students.some(x=>x.id==='arte-'+s.id)) return;                       // 이미 옮긴 학생
+    const names = new Set([...(L.length?[]:[at[s.teacherId]]), ...L.map(x=>at[x.teacherId])]);
+    if([...names].some(n=> !mine[n])){ others.push(`${s.name} (${[...names].map(n=>n||'강사 없음').join(', ')})`); return; }
+    const same = data.students.filter(x=> mvNm(x.name)===mvNm(s.name)), alive = same.filter(x=>!x.deleted);
+    if(alive.some(x=> MOVE_TEACHERS.includes(mvNm(teacherName(x.teacherId))) || data.sessions.some(y=> y.studentId===x.id && MOVE_TEACHERS.includes(mvNm(teacherName(y.teacherId)))))){ have.push(s.name); return; }
+    const next = live.find(x=>x.date>=today), left = live.filter(x=>x.date>=today).length, cyc = s.paymentCycle===8?8:4, warn = [];
+    if((s.subjects||[]).some(k=>!MOVE_ACT.includes(k))) warn.push('스피치·면접 과목도 선택돼 있어요');
+    if(alive.length) warn.push(`에이블에 이름이 같은 다른 학생이 있어요 (${teacherName(alive[0].teacherId)} 선생님)`);
+    else if(same.length) warn.push('에이블에서 전에 삭제한 학생과 이름이 같아요');
+    if(L.some((x,i)=> x.round!==i+1)) warn.push('아르떼 회차가 순서대로가 아니라서 회차가 달라질 수 있어요');
+    rows.push({ s, L, live, next, left, cyc, warn, old:!left, on: !!left && !warn.length });
+  });
+  rows.sort((a,b)=> (a.old-b.old) || a.s.name.localeCompare(b.s.name));
+  return { rows, have, others, mine, at };
+}
+const mvClash = (P,r,dur)=> r.live.filter(x=>x.date>=todayStr() && x.status!=='noshow').filter(x=> data.sessions.some(y=> y.teacherId===P.mine[P.at[x.teacherId]] && y.date===x.date && y.status!=='delayed_moved' && y.status!=='noshow' && ov(tH(y.time),y.duration||50,tH(x.time),dur)));
+async function readMoveSource(){
+  const { data:row, error } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', MOVE_FROM).maybeSingle();
+  if(error || !row || !row.value) throw (error || new Error('no arte row')); return row.value;
+}
+async function askMove(){
+  if(moveAsked || currentRole!=='admin' || !appUnlocked || !adminAuthenticated || loadFailed) return; moveAsked = true;
+  let A; try{ A = await readMoveSource(); }catch(e){ console.error('아르떼 학생 확인 실패', e); moveAsked=false; return; }
+  const P = movePlan(A); if(!P.rows.some(r=>!r.old)) return;
+  const wait = ()=>{ const m=document.getElementById('modalBackdrop'), b=document.getElementById('bigBd'); if((m&&m.classList.contains('show')) || (b&&b.classList.contains('show'))) return setTimeout(wait,1500); showMove(P); }; wait();
+}
+function showMove(P){
+  const cyc = (r,x)=> `${((x.round-1)%r.cyc)+1}/${r.cyc}`, opts = [50,80,90];
+  const bd = bigModal(`<h4 style="margin:0 0 6px">아르떼의 연기·뮤지컬 학생을 에이블로 옮길까요?</h4>
+    <div style="line-height:1.6; margin-bottom:10px">날짜, 회차, 결제완료 표시, 메모, 학생 정보까지 그대로 옮겨요. 아르떼 기록은 지우지 않아요.<br><b>수업 길이는 아르떼에 적혀 있지 않아서</b> 50분으로 넣어뒀어요. 80분·90분인 학생만 바꿔주세요.</div>
+    <div class="mv-list">${P.rows.map((r,i)=>{ const nx=r.next; return `<div class="mv-row" data-r="${i}">
+      <label class="mv-name"><input type="checkbox" data-mv="${i}" ${r.on?'checked':''}> <b>${escapeHtml(r.s.name)}</b> <span class="muted">${escapeHtml(subjectLabelsFull(r.s))}</span></label>
+      <div class="mv-info">${nx?`다음 수업 <b>${fmtDateShort(nx.date)} ${nx.time}</b> · <b>${cyc(r,nx)}</b> · 남은 수업 ${r.left}회`:'<span class="muted">남은 수업 없음 (지난 기록만 있어요)</span>'}</div>
+      <select data-mvd="${i}" aria-label="${escapeHtml(r.s.name)} 수업 길이">${opts.map(d=>`<option value="${d}">${d}분</option>`).join('')}</select>
+      <div class="mv-warn" data-mvw="${i}"></div></div>`; }).join('')}</div>
+    ${P.have.length?`<div class="muted" style="margin-top:8px">이미 에이블에 있어서 옮기지 않는 학생: ${P.have.map(escapeHtml).join(', ')}</div>`:''}
+    ${P.others.length?`<div class="muted" style="margin-top:4px">이지원 선생님 학생이 아니라서 옮기지 않는 학생: ${P.others.map(escapeHtml).join(', ')}</div>`:''}
+    <div class="row" style="justify-content:flex-end; margin-top:14px"><button class="btn secondary" id="mvLater">나중에 할게요</button><button class="btn" id="mvGo"></button></div>`);
+  const q = s=> [...bd.querySelectorAll(s)];
+  const paint = ()=>{ let n=0; P.rows.forEach((r,i)=>{ const on=q(`[data-mv="${i}"]`)[0].checked, dur=+q(`[data-mvd="${i}"]`)[0].value, cl=mvClash(P,r,dur), w=[...r.warn]; if(cl.length) w.push(`에이블 수업과 겹쳐요: ${cl.slice(0,3).map(x=>fmtDateShort(x.date)+' '+x.time).join(', ')}${cl.length>3?` 외 ${cl.length-3}번`:''}`); q(`[data-mvw="${i}"]`)[0].textContent = w.length?'⚠️ '+w.join(' / '):''; if(on) n++; }); const b=bd.querySelector('#mvGo'); b.textContent = `${n}명 옮기기`; b.disabled = !n; };
+  P.rows.forEach((r,i)=>{ if(r.on && mvClash(P,r,50).length) q(`[data-mv="${i}"]`)[0].checked=false; });
+  q('[data-mv],[data-mvd]').forEach(e=> e.onchange=paint); paint();
+  bd.querySelector('#mvLater').onclick = closeBig;
+  bd.querySelector('#mvGo').onclick = async ()=>{
+    const pick = P.rows.map((r,i)=>({ id:r.s.id, dur:+q(`[data-mvd="${i}"]`)[0].value, on:q(`[data-mv="${i}"]`)[0].checked })).filter(x=>x.on);
+    const b=bd.querySelector('#mvGo'); b.disabled=true; b.textContent='옮기는 중...'; bd.querySelector('#mvLater').disabled=true;
+    try{ doneMove(await runMove(pick)); }catch(e){ console.error(e); bigModal(`<h4>옮기지 못했어요</h4><div style="line-height:1.6">인터넷 연결을 확인하고 화면을 새로고침한 뒤 다시 해주세요. 다시 해도 두 번 들어가지 않아요.</div><div class="row" style="justify-content:flex-end; margin-top:14px"><button class="btn" id="mvX">닫기</button></div>`).querySelector('#mvX').onclick=closeBig; }
+  };
+}
+async function runMove(pick){
+  const A = await readMoveSource(); await waitForSaves(); await fetchData();   // 누르는 순간의 최신 내용으로
+  const P = movePlan(A), res = [], S = [], X = [];
+  pick.forEach(p=>{
+    const r = P.rows.find(r=>r.s.id===p.id); if(!r) return;
+    const s = cloneJSON(r.s), sid = 'arte-'+s.id;
+    const st = { id:sid, name:String(s.name).trim(), teacherId:P.mine[P.at[s.teacherId]] || P.mine[P.at[r.L[r.L.length-1].teacherId]], subjects:s.subjects.filter(k=>MOVE_ACT.includes(k)), gender:s.gender||'unknown', paymentCycle:r.cyc, paidRounds:Array.isArray(s.paidRounds)?s.paidRounds.slice():[], detail:s.detail||{}, movedFromArte:todayStr() };
+    S.push(st);
+    r.L.forEach(x=>{ const y=cloneJSON(x); ['totalRounds','paid','paymentFlag'].forEach(k=> delete y[k]); X.push({ ...y, id:'arte-'+x.id, studentId:sid, teacherId:P.mine[P.at[x.teacherId]], duration:p.dur }); });
+    res.push({ name:st.name, sid, n:r.L.length, left:r.left });
+  });
+  data.students.push(...S); data.sessions.push(...X); S.forEach(s=> renumberStudentRounds(s.id));
+  saveData(); await waitForSaves();
+  // 저장된 내용을 다시 읽어서 정말 다 들어갔는지 확인
+  const { data:row, error } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', STORAGE_KEY).maybeSingle(); if(error || !row) throw (error||new Error('no row'));
+  const si = new Set(row.value.students.map(s=>s.id)), xi = new Set(row.value.sessions.map(x=>x.id));
+  if(S.some(s=>!si.has(s.id)) || X.some(x=>!xi.has(x.id))) throw new Error('저장 확인 실패');
+  render(); return res;
+}
+function doneMove(res){
+  bigModal(`<h4 style="margin:0 0 6px">${res.length}명을 에이블로 옮겼어요</h4><div style="line-height:1.7">${res.map(r=>`<b>${escapeHtml(r.name)}</b> · 전체 ${r.n}회 (남은 수업 ${r.left}회)`).join('<br>')}</div>
+    <div style="margin-top:10px; line-height:1.6">저장된 것까지 확인했어요. 이제 이 학생들의 일정변경과 결제는 에이블에서만 해주세요. 아르떼에는 🎬로 보여요.</div>
+    <div class="row" style="justify-content:flex-end; margin-top:14px"><button class="btn" id="mvX">확인</button></div>`).querySelector('#mvX').onclick=closeBig;
 }
 
 loadData();
