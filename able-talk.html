@@ -23,14 +23,14 @@
 
   /* 레이아웃: 강사 = 폰 한 칸 / 관리자(PC) = 업무톡 + 스케줄 두 칸 */
   .shell{max-width:520px; margin:0 auto; min-height:100vh; background:var(--bg); position:relative;}
-  .shell.admin{max-width:1280px;}
+  .shell.admin{max-width:1440px;}
   .cols{display:block;}
   .feedcol{position:relative; padding-bottom:84px; background:var(--bg);}
   .schedcol{display:none;}
   @media (min-width:1000px){
-    .shell.admin .cols{display:grid; grid-template-columns:480px 1fr; min-height:calc(100vh - 54px);}
+    .shell.admin .cols{display:grid; grid-template-columns:540px minmax(0,1fr); min-height:100vh;}
     .shell.admin .feedcol{border-right:1px solid var(--line);}
-    .shell.admin .schedcol{display:block; padding:16px 18px 40px; max-height:calc(100vh - 54px); overflow:auto; position:sticky; top:0;}
+    .shell.admin .schedcol{display:block; padding:16px 18px 40px; max-height:100vh; overflow:auto; position:sticky; top:0;}
     .shell.admin .only-narrow{display:none !important;}
     .shell.admin .bottom{position:sticky; left:auto; transform:none; max-width:none;}
   }
@@ -134,7 +134,7 @@
   .tchip{border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:flex; align-items:center; gap:5px;}
   .tchip i{width:8px; height:8px; border-radius:50%;}
   .tchip.active{background:var(--navy); color:#fff; border-color:var(--navy);}
-  .subtabs{display:flex; gap:4px; background:#E7EAF3; padding:3px; border-radius:9px; width:fit-content; margin-bottom:10px;}
+  .subtabs{max-width:100%; flex-wrap:wrap; display:flex; gap:4px; background:#E7EAF3; padding:3px; border-radius:9px; width:fit-content; margin-bottom:10px;}
   .subtabs button{border:none; background:transparent; padding:6px 14px; border-radius:7px; font-family:inherit; font-weight:700; font-size:12.5px; color:var(--ink-soft); cursor:pointer;}
   .subtabs button.active{background:#fff; color:var(--navy); box-shadow:0 1px 2px rgba(0,0,0,.08);}
   .avail-sec{font-weight:800; color:var(--navy); font-size:12.5px; margin:10px 0 4px; padding-bottom:4px; border-bottom:2px solid var(--navy);}
@@ -381,6 +381,17 @@
   .si-w{color:var(--ink-soft); font-size:13.5px; margin:3px 0 14px;}
   .si-m{background:#FFF7D6; border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;} .si-m b{display:block; font-size:13px; margin-bottom:3px;}
   .si dl{margin:0;} .si dt{font-size:13.5px; font-weight:800; color:var(--navy);} .si dd{margin:3px 0 0; padding:0 0 11px 22px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; border-bottom:1px solid var(--line); margin-bottom:11px;} .si dd:last-child{border-bottom:0; margin-bottom:0;}
+  .bottom .btn{white-space:nowrap; padding-left:8px; padding-right:8px;} @media (max-width:430px){ .shell.admin .bottom .btn{font-size:12.5px;} }
+  .rm-nav{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;} .rm-nav h3{margin:0 !important; font-size:17px !important;}
+  .rm-key{display:flex; gap:14px; font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;} .rm-key i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rm-key .k1{background:#23315F;} .rm-key .k2{background:#E0A93B;} .rm-key .k3{background:#E7EAF3;}
+  .rm-d{padding:13px 0; border-top:1px solid var(--line);} .rm-d.past{opacity:.45;} .rm-h{font-size:15px; margin-bottom:7px; display:flex; align-items:center; gap:7px;} .rm-h span{background:#23315F; color:#fff; border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px;} .rm-h button{margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:999px; font:inherit; font-size:13px; font-weight:700; padding:6px 13px; cursor:pointer; color:#23315F;}
+  .rm-bar{position:relative; height:16px; background:#E7EAF3; border-radius:4px; overflow:hidden;} .rm-bar i{position:absolute; top:0; bottom:0; background:#23315F;} .rm-bar i.b{background:#E0A93B;}
+  .rm-t{position:relative; height:17px; font-size:11px; color:var(--ink-soft); margin:2px 0 5px;} .rm-t span{position:absolute; white-space:nowrap; transform:translateX(-50%);} .rm-t span:first-child{transform:none;} .rm-t span:last-child{transform:translateX(-100%);}
+  .rm-r{font-size:14.5px; line-height:1.9;} .rm-r b{color:#23315F;} .rm-r.b b{color:#8F6410;} .rm-r u{text-decoration:none; color:var(--red); font-weight:800; font-size:12.5px;} .rm-r button{border:0; background:none; color:var(--red); font:inherit; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:4px;}
+  .rm-n{font-size:13.5px; color:var(--ink-soft);} .rm-x{color:var(--red); font-size:13.5px; font-weight:700;}
+  .rm-fm{white-space:normal;} .rm-fm label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px; flex:1;} .rm-fm input,.rm-fm select{display:block; width:100%; margin-top:4px; border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; font-size:16px; color:var(--ink); background:#fff;} .rm-fm > div:not([id]){display:flex; gap:10px;} .rm-day{background:#F1F3F8; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6;} .rm-er{color:var(--red); font-weight:700; font-size:13.5px; min-height:20px; margin-top:8px;} .rm-fm p{display:flex; gap:8px; justify-content:flex-end; margin:8px 0 0 !important;}
+  .ext{font-size:14px; line-height:1.6;} .ext .q{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:10px 0;} .ext .q input{width:84px; border:1px solid var(--line); border-radius:8px; padding:9px; font:inherit; font-size:16px; font-weight:800; text-align:center;} .ext .q button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;} .ext .r{background:#fff; border-radius:12px; padding:11px 13px;} .ext .sk{color:#9A6C1C; font-size:12.5px; margin-top:5px;}
+  .cx-from{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0;} .cx-from b{display:block; margin-bottom:6px;} .cx-from input{border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:14px;} .cx-scroll{max-height:300px; overflow:auto;}
   .pushes{position:fixed; top:10px; right:10px; z-index:80; width:min(320px,calc(100vw - 20px)); pointer-events:none;} .pushes div{background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 26px rgba(0,0,0,.18); padding:9px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;} .pushes small{color:var(--ink-soft); display:block;}
 </style>
 </head>
@@ -457,6 +468,7 @@ function addDays(s,n){ const {y,m,d}=parseYMD(s); const dt=new Date(Date.UTC(y,m
 function weekdayOf(s){ const {y,m,d}=parseYMD(s); return new Date(Date.UTC(y,m-1,d)).getUTCDay(); }
 function startOfWeek(s){ const dow=weekdayOf(s); return addDays(s, dow===0?-6:1-dow); }
 function fmtMD(s){ const p=parseYMD(s); return `${p.m}월 ${p.d}일`; }
+function fmtYD(s){ return (s.slice(0,4)===TODAY.slice(0,4)?'':s.slice(0,4)+'년 ')+fmtSD(s); }
 function fmtSD(s){ const p=parseYMD(s); return `${p.m}/${p.d}(${DAYN[weekdayOf(s)]})`; }
 function hh(h){ const m=Math.round(h*60); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
 const minKo = h=>{ const m=Math.round(h*60)%60; return m?` ${m}분`:''; };
@@ -493,7 +505,8 @@ function applySched(){
   const live = (d.sessions||[]).filter(x=>x.status!=='delayed_moved');
   const first = {}; live.forEach(x=>{ const f=first[x.studentId]; if(!f || (x.date+x.time) < (f.date+f.time)) first[x.studentId]=x; });
   const sobj = {}; (d.students||[]).forEach(st=> sobj[st.id]=st);
-  sessions = live.map(x=>({ id:x.id, teacherId:x.teacherId, student:sname[x.studentId]||'', studentId:x.studentId, date:x.date, time:x.time, subj:'', dur:x.duration||50, st:x.status, nt:!!(x.rescheduleNoticeNeeded && !x.rescheduleNoticeDone), memo:x.notes||'', r:x.round, tr:x.totalRounds, rl: x.round ? rlab(sobj[x.studentId], x.round, x.totalRounds) : '', first: first[x.studentId]===x && x.round===1 }));
+  const lastOf = {}; live.forEach(x=>{ const l=lastOf[x.studentId]; if(!l || (x.date+x.time)>(l.date+l.time)) lastOf[x.studentId]=x; });
+  sessions = live.map(x=>({ id:x.id, teacherId:x.teacherId, student:sname[x.studentId]||'', studentId:x.studentId, date:x.date, time:x.time, subj:'', dur:x.duration||50, st:x.status, end: lastOf[x.studentId]===x && !!(sobj[x.studentId]||{}).endFrom && x.date<sobj[x.studentId].endFrom, nt:!!(x.rescheduleNoticeNeeded && !x.rescheduleNoticeDone), memo:x.notes||'', r:x.round, tr:x.totalRounds, rl: x.round ? rlab(sobj[x.studentId], x.round, x.totalRounds) : '', first: first[x.studentId]===x && x.round===1 }));
   // 아르떼 수업도 하는 선생님: 아르떼 시간표를 읽기만 해서 그 시간은 '가능'에서 빼요
   const ad = (arteRow && arteRow.value) || { teachers:[], students:[], sessions:[] }, recA = new Set((ad.students||[]).filter(s=>(s.subjects||[]).some(id=>ARTE_ACT.includes(id))).map(s=>s.id));
   Object.keys(ALL_TEACHERS).filter(t=>ARTE_SHARED.includes(ALL_TEACHERS[t].name)).forEach(t=>{
@@ -531,7 +544,7 @@ function buildHolds(d, today){
   const holds = [];
   (d.students||[]).filter(st=>!st.deleted).forEach(st=>{
     const L = (by[st.id]||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); if(!L.length) return;
-    const last = L[L.length-1].date; if(last < today) return;
+    const last = L[L.length-1].date; if(last < today || (st.endFrom && last < st.endFrom)) return;
     const seen = {}; L.forEach(x=>{ const k=weekdayOf(x.date)+'|'+x.time+'|'+x.teacherId; (seen[k]=seen[k]||[]).push(x); });
     Object.values(seen).forEach(g=>{ const x=g[g.length-1]; if(g.length>=3 && x.date>=addDays(last,-13)) holds.push({ t:x.teacherId, dow:weekdayOf(x.date), time:x.time, dur:x.duration||50, after:x.date, student:st.name }); });
   });
@@ -709,13 +722,13 @@ var render = function(){
   }
   seg.querySelectorAll('button').forEach(b=> b.onclick=()=>{ scope=b.dataset.scope; render(); });
 
-  const secs = [['all','전체'],['book','예약'],['pay','결제'],['info','일정·안내']].concat(isAdmin()?[['avail','가능시간']]:[]);
+  const secs = [['all','전체'],['book','예약'],['pay','결제'],['info','일정·안내']].concat(isAdmin()?[['avail','가능시간']]:[], [['room','연습실 사용 (보컬실)']]);
   if(!isAdmin() && section==='avail') section='all';
   document.getElementById('chips').innerHTML = secs.map(([id,l])=>{
     const n = id==='all'?0:cards.filter(c=>c.type===id && isUnread(c)).length;
     return `<button class="chip ${section===id?'active':''}" data-sec="${id}">${l}${n?`<span class="n">${n}</span>`:''}</button>`;
   }).join('');
-  document.querySelectorAll('[data-sec]').forEach(b=> b.onclick=()=>{ if(b.dataset.sec==='avail'){ spTab='avail'; mobileView='sched'; render(); window.scrollTo(0,0); return; } section=b.dataset.sec; render(); });
+  document.querySelectorAll('[data-sec]').forEach(b=> b.onclick=()=>{ if(b.dataset.sec==='avail'||b.dataset.sec==='room'){ spTab=b.dataset.sec; mobileView='sched'; render(); window.scrollTo(0,0); return; } section=b.dataset.sec; render(); });
   drawPayDue();
 
   const si=document.getElementById('search'); if(si.value!==query) si.value=query;
@@ -756,7 +769,7 @@ var render = function(){
 
   const bottom = document.getElementById('bottom');
   bottom.innerHTML = `<button class="btn" id="newBtn">+ 새로 올리기</button>` + (isAdmin()
-    ? `<button class="btn secondary only-narrow" id="toSched">${mobileView==='sched'?'💬 업무톡':'📅 스케줄·가능시간'}</button>`
+    ? `<button class="btn secondary" data-gosched>📅 스케줄 매니저</button><button class="btn secondary only-narrow" id="toSched">${mobileView==='sched'?'💬 업무톡':'시간표·가능시간'}</button>`
     : `<button class="btn secondary" id="toSched">📅 내 시간표</button>`);
   document.getElementById('newBtn').onclick = ()=>{ PREFILL=null; openComposer(); };
   const ts = document.getElementById('toSched'); if(ts) ts.onclick=()=>{ mobileView = mobileView==='sched'?'feed':'sched'; if(!isAdmin()){ spMonth=TODAY.slice(0,7); spTab='cal'; } render(); window.scrollTo(0,0); };
@@ -874,7 +887,7 @@ function slotTableHtml(c){
   return `<table class="st"><colgroup><col style="width:112px"><col></colgroup>${rows}</table>${all}`;
 }
 function courseLabel(c){
-  if(c.subjects && c.subjects.length) return c.subjects.map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean).join(', ');
+  if(c.subjects && c.subjects.length) return [...new Set(c.subjects.map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean))].join(', ');
   return c.course || '(과목 미선택)';
 }
 
@@ -961,7 +974,7 @@ function pkgSummary(c){
   return g.weekly ? `[추가 연장 과정] ${g.name}${rr} · ${fmtSD(a.to.date)}부터 매주 ${DAYN[weekdayOf(a.to.date)]} ${hourKo(a.to.h)} (${PEOPLE[a.to.t]||''} 선생님)`
     : `[추가 연장 과정] ${g.name}${rr} · ` + g.ps.map(it=>`${fmtSD(it.to.date)} ${hourKo(it.to.h)}`).join(', ') + ` (${[...new Set(g.ps.map(it=>PEOPLE[it.to.t]))].join(', ')} 선생님)`;
 }
-const chgLines = c=> [ ...c.chg.items.filter(it=>!(it.act==='add' && it.pkg)).map(chgLine), ...(pkgSummary(c)?[pkgSummary(c)]:[]) ];
+const chgLines = c=> c.chg.ext ? [`연장 ${c.chg.ext.n}회 · ${c.chg.ext.txt}`] : c.chg.endFrom ? [`E 처리 · ${fmtYD(c.chg.endFrom)}부터 ${c.chg.items.filter(i=>i.act==='cancel').length}회 전체 취소`] : [ ...c.chg.items.filter(it=>!(it.act==='add' && it.pkg)).map(chgLine), ...(pkgSummary(c)?[pkgSummary(c)]:[]) ];
 function chgCardHtml(c){
   const st = c.chg.status;
   const badge = st==='applied' ? `<span class="chg-st ok">✅ 스케줄에 반영됨${c.chg.by&&c.chg.by!==c.author?' · '+esc(PEOPLE[c.chg.by])+' 승인':''}</span>`
@@ -971,12 +984,13 @@ function chgCardHtml(c){
     ? `<tr><td><span class="rn add">추가 연장</span></td><td colspan="3"><b>${esc(pg.name)}</b>${pg.lab(pg.first)?` <span class="muted">${pg.lab(pg.first)} ~ ${pg.lab(pg.ps[pg.n-1])}</span>`:''}<br><b>${fmtSD(pg.first.to.date)}부터 매주 ${DAYN[weekdayOf(pg.first.to.date)]} ${hourKo(pg.first.to.h)}</b> <span class="muted">(${esc(PEOPLE[pg.first.to.t]||'')} 선생님)</span></td></tr>`
     : `<tr><td><span class="rn add">추가 연장</span></td><td colspan="3"><b>${esc(pg.name)}</b></td></tr>` + pg.ps.map(it=>`<tr><td><span class="rn add">${pg.lab(it)||'새 회차'}</span></td><td colspan="3"><b>${fmtSD(it.to.date)} ${hourKo(it.to.h)}</b> <span class="muted">(${esc(PEOPLE[it.to.t]||'')} 선생님)</span></td></tr>`).join('');
   const many = c.chg.items.length>6 && !openHist['x'+c.id] ? c.chg.items.length-3 : 0;
-  const rows = c.chg.items.slice(0, many?3:undefined).map(it=>{
+  const extRow = c.chg.ext ? `<tr><td><span class="rn add">연장</span></td><td colspan="3"><b>${c.chg.ext.n}회</b> <span class="muted">${c.chg.ext.cy}회씩 이어서</span><br>${esc(c.chg.ext.txt)}</td></tr>` : c.chg.endFrom ? `<tr><td><span class="rn">E 처리</span></td><td colspan="3"><b class="cx">${fmtYD(c.chg.endFrom)}부터 뒤 회차 전부 취소</b></td></tr>` : '';
+  const rows = extRow + (c.chg.ext ? [] : c.chg.items.slice(0, many?3:undefined)).map(it=>{
     if(it.act==='add') return `<tr><td><span class="rn add">${it.pkg?'추가 연장':'＋회차'}</span></td><td class="fromc" style="text-decoration:none">${it.result&&it.result.r?`${it.result.l||it.result.r+'/'+it.result.tr}회차`:'새 회차'}</td><td class="arr">→</td><td><b>${fmtSD(it.to.date)} ${hourKo(it.to.h)}</b> <span class="muted">(${esc(PEOPLE[it.to.t]||'')} 선생님)</span></td></tr>`;
     const to = it.act==='move' ? `<b>${fmtSD(it.to.date)} ${hourKo(it.to.h)}</b>${it.to.t!==it.from.t?` <span class="muted">(${esc(PEOPLE[it.to.t]||'')} 선생님)</span>`:''}`
       : it.act==='delay' ? `<b>딜레이</b> <span class="muted">맨 뒤로${it.result?` → ${fmtSD(it.result.date)} ${hourKo(it.result.h)}`:''}</span>` : it.act==='noshow' ? `<b class="cx">당취</b> <span class="muted">1회 차감</span>` : `<b class="cx">취소</b>`;
     return `<tr><td><span class="rn">${it.from.l || ((it.from.r||'?')+'/'+(it.from.tr||'?'))}</span></td><td class="fromc">${fmtSD(it.from.date)} ${hourKo(it.from.h)}</td><td class="arr">→</td><td>${to}</td></tr>`;
-  }).join('') + (many?`<tr><td></td><td colspan="3"><button class="linkbtn" data-hist="x${c.id}">외 ${many}회 더 보기</button></td></tr>`:'');
+  }).join('') + (many && !c.chg.ext?`<tr><td></td><td colspan="3"><button class="linkbtn" data-hist="x${c.id}">외 ${many}회 더 보기</button></td></tr>`:'');
   const note = c.text ? `<div class="text" style="margin-top:6px">${esc(c.text)}</div>` : '';
   const acts = st==='pending' && isAdmin() ? `<div class="chg-act">${c.chg.err?`<div class="chg-err">${esc(c.chg.err)}</div>`:''}<button class="btn" data-approve="${c.id}">승인하고 스케줄에 반영</button> <button class="btn secondary" data-reject="${c.id}">반려</button></div>`
     : st==='pending' ? `<div class="muted" style="font-size:12px; margin-top:4px">운영팀이 승인하면 스케줄에 반영돼요.</div>` : '';
@@ -1002,7 +1016,7 @@ function bindCards(){
   document.querySelectorAll('[data-edit]').forEach(b=> b.onclick=()=> openComposer(cards.find(x=>x.id===b.dataset.edit)));
   document.querySelectorAll('[data-approve]').forEach(b=> b.onclick=async()=>{
     const c=cards.find(x=>x.id===b.dataset.approve); if(!c||!c.chg) return;
-    if(!await askOk(`${c.student} 일정변경을 승인하고 스케줄 매니저에 반영할까요?\n\n${chgLines(c).join('\n')}`)) return;
+    if(!await askOk(`${c.student} ${c.tag||'일정변경'} 내용을 승인하고 스케줄 매니저에 반영할까요?\n\n${chgLines(c).join('\n')}`)) return;
     applyChg(c);
   });
   document.querySelectorAll('[data-copyafter]').forEach(b=> b.onclick=()=>{
@@ -1016,7 +1030,7 @@ function bindCards(){
     if(why===null) return;
     c.chg.status='rejected'; c.chg.by=viewer; if(why.trim()) c.comments.push({who:viewer, at:'방금', text:'반려: '+why.trim()});
     render(); toast('반려했어요.');
-    sendPush([{ to:c.author, title:`↩ 일정변경 반려 · ${c.student}`, body: why.trim()||'운영팀이 반려했어요', cardId:c.id, branch:c.branch }]);
+    sendPush([{ to:c.author, title:`↩ ${c.tag||'일정변경'} 반려 · ${c.student}`, body: why.trim()||'운영팀이 반려했어요', cardId:c.id, branch:c.branch }]);
   });
   document.querySelectorAll('[data-del]').forEach(b=> b.onclick=async()=>{
     const c=cards.find(x=>x.id===b.dataset.del); if(!c) return;
@@ -1102,7 +1116,7 @@ async function applyChg(card){
     for(const it of adds){
       const e = busyIn(d, it.to.t, it.to.date, it.to.h, it.dur||50);
       if(e){ why = `${fmtSD(it.to.date)} ${hourKo(it.to.h)}에 이미 다른 일정이 있어요 (${e})`; return false; }
-      it.newId = nid('x'); d.sessions.push({ id:it.newId, studentId:stuId, teacherId:it.to.t, date:it.to.date, time:hh(it.to.h), duration:it.dur||50, round:0, status:'scheduled', ...(adds.length===1?{ rescheduleNoticeNeeded:true, rescheduleNoticeDone:false, isMakeup:true }:{}) }); memo(d.sessions[d.sessions.length-1]);
+      it.newId = nid('x'); d.sessions.push({ id:it.newId, studentId:stuId, teacherId:it.to.t, date:it.to.date, time:hh(it.to.h), duration:it.dur||50, round:0, status:'scheduled', ...(adds.length===1 && !it.ext?{ rescheduleNoticeNeeded:true, rescheduleNoticeDone:false, isMakeup:true }:{}) }); if(!it.ext || it===adds[0]) memo(d.sessions[d.sessions.length-1]);
     }
     for(const it of card.chg.items){
       if(it.act!=='cancel' && it.act!=='delay') continue;
@@ -1115,6 +1129,8 @@ async function applyChg(card){
         it.result = { date:cand, h:tH(tpl.time), t:tpl.teacherId };
       }
     }
+    // E 처리: 취소한 날 뒤로 수업이 하나도 안 남으면 '끝난 날'을 적어둬요 → 마지막 수업에 E 표시, 그 자리는 바로 가능시간으로 풀려요
+    { const f = card.chg.items.filter(it=>it.act==='cancel').map(it=>it.from.date).sort()[0]; if(f && stu && !list().some(x=>x.date>=f)) stu.endFrom = f; }
     renumberRounds(d, stuId);
     adds.forEach(it=>{ const x=d.sessions.find(y=>y.id===it.newId); if(x) it.result={ date:x.date, h:tH(x.time), t:x.teacherId, r:x.round, l:rlab(stu,x.round) }; delete it.newId; });
     card.chg.after = d.sessions.filter(x=>x.studentId===stuId && x.status!=='delayed_moved' && x.status!=='completed' && x.status!=='noshow' && x.date>=TODAY)
@@ -1130,7 +1146,7 @@ async function applyChg(card){
     delete card.chg.changedKeys;
     card.chg.status = 'applied'; card.chg.by = viewer; card.chg.at = new Date().toISOString();
     render(); toast('에이블 스케줄 매니저에 반영했어요.');
-    if(card.author!==viewer) sendPush([{ to:card.author, title:`✅ 일정변경 반영됨 · ${card.student}`, body: short(chgLines(card).join(' / '),90), cardId:card.id, branch:card.branch }]);
+    if(card.author!==viewer) sendPush([{ to:card.author, title:`✅ ${card.tag||'일정변경'} 반영됨 · ${card.student}`, body: short(chgLines(card).join(' / '),90), cardId:card.id, branch:card.branch }]);
   } else {
     card.chg.status = 'pending'; card.chg.err = why || '저장이 겹쳤어요. 다시 눌러주세요.';
     render(); toast(`반영하지 못했어요: ${card.chg.err}`);
@@ -1171,7 +1187,7 @@ function openStuInfo(id){
   const d = st.detail||{}, g = {male:'남',female:'여'}[st.gender];
   const f = [ ['과목', courseLabel({subjects:st.subjects})], ['성별', g], ...DETAIL_GROUPS[0].fields.map(([k,l])=>[l, String(d[k]||'').trim()]) ].filter(x=>x[1]);
   const a = document.getElementById('ask');
-  a.innerHTML = `<div class="si"><div class="si-h"><b>${esc(st.name)}</b><span class="rn">${s.rl}회차</span>${s.st==='noshow'?'<span class="si-ns">당취</span>':''}</div>
+  a.innerHTML = `<div class="si"><div class="si-h"><b>${esc(st.name)}</b><span class="rn">${s.rl}회차</span>${s.end?'<span class="si-ns">E 마지막 수업</span>':''}${s.st==='noshow'?'<span class="si-ns">당취</span>':''}</div>
     <div class="si-w">${fmtLong(s.date)} ${hourKo(tH(s.time))} · ${s.dur}분 · ${esc(PEOPLE[s.teacherId])} 선생님</div>
     ${s.memo?`<div class="si-m"><b>📝 이 날짜 메모</b>${esc(s.memo)}</div>`:''}
     <dl>${f.map(([k,v])=>`<dt>📍 ${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -1184,9 +1200,9 @@ function payDueList(){
   const d = schedData; if(!d) return [];
   return (d.students||[]).filter(s=>!s.deleted).map(st=>{ const paid=paidOf(st), cy=cycOf(st);
     const x = d.sessions.filter(x=>x.studentId===st.id && isDueR(cy,x.round) && !paid.includes(x.round)).sort((a,b)=>a.round-b.round)[0]; return x && x.date<=TODAY ? { st, x } : null; })
-    .filter(o=> o && (isAdmin() || o.x.teacherId===viewer)).sort((a,b)=>a.x.date.localeCompare(b.x.date));
+    .filter(o=> o && (isAdmin() || o.x.teacherId===viewer || o.st.teacherId===viewer)).sort((a,b)=>a.x.date.localeCompare(b.x.date));
 }
-const stuCourse = st=>{ const x=(schedData.sessions||[]).filter(y=>y.studentId===st.id).pop(); return (st.subjects||[]).map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean).join('+')+(x&&x.duration>50?x.duration:''); };
+const stuCourse = st=>{ const x=(schedData.sessions||[]).filter(y=>y.studentId===st.id).pop(); return [...new Set((st.subjects||[]).map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean))].join('+')+(x&&x.duration>50?x.duration:''); };
 function drawPayDue(){
   const L = (section==='all'||section==='pay') && !query ? payDueList() : [];
   document.getElementById('payDue').innerHTML = L.length ? `<div class="paydue"><b class="t">⭐ 결제 필요 ${L.length}명 <small>· 누르면 결제 글이 바로 채워져요</small></b>${L.map(({st,x},i)=>`<button data-due="${i}">${esc(st.name)} <small>${rlab(st,x.round)} · ${fmtSD(x.date)}${x.date<TODAY?' 지남':' 오늘'}</small></button>`).join('')}</div>` : '';
@@ -1209,6 +1225,50 @@ function openFromLink(){
   history.replaceState(null, '', location.pathname + (LINK_T ? '?teacher='+encodeURIComponent(LINK_T) : ''));
 }
 
+// =================== 연습실 사용 (보컬실): 보컬 수업과 연습실 예약을 한눈에 ===================
+// 뮤지컬 = 보컬 (같은 수업)이라 네 과목 모두 보컬실을 쓰는 수업으로 봐요
+const ROOM_OPEN = 11, ROOM_CLOSE = 21, VOCAL_IDS = ['vocal_hobby','vocal_audition','musical_hobby','musical_audition'];
+const roomT = h=>{ const m=Math.round(h*60); return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`; };
+const roomNim = n=> /님$/.test(n) ? n : n+'님';
+const roomHit = (a,b)=> a.s < b.e-1e-6 && b.s < a.e-1e-6;
+// get(날짜) → [{ kind:'수업'|'예약', s, e, name, id }]
+function roomHtml(start, today, get, E, canEdit){
+  const pct=h=>Math.max(0,Math.min(100,(h-ROOM_OPEN)/(ROOM_CLOSE-ROOM_OPEN)*100));
+  const ticks=[11,13,15,17,19,21].map(h=>`<span style="left:${pct(h)}%">${h}시</span>`).join('');
+  return `<div class="rm-key"><span><i class="k1"></i>보컬수업</span><span><i class="k2"></i>연습실예약</span><span><i class="k3"></i>비어 있음</span></div>` + Array.from({length:7},(_,i)=>addDays(start,i)).map(d=>{ const p=parseYMD(d), L=get(d).sort((a,b)=>a.s-b.s), cl=closureOn(d);
+    const rows=L.map(x=>{ const bad=L.some(y=>y!==x && (x.kind==='예약'||y.kind==='예약') && roomHit(x,y)); return `<div class="rm-r ${x.kind==='예약'?'b':''}"><b>*${x.kind==='예약'?'연습실예약':'보컬수업'}</b> : ${roomT(x.s)}~${roomT(x.e)} (${E(roomNim(x.name))})${bad?' <u>시간이 겹쳐요</u>':''}${x.kind==='예약'&&canEdit&&d>=today?` <button type="button" data-rdel="${E(x.id)}">예약 취소</button>`:''}</div>`; }).join('');
+    return `<div class="rm-d ${d===today?'today':''} ${d<today?'past':''}"><div class="rm-h"><b>${p.m}/${p.d} (${DAYN[weekdayOf(d)]})</b>${d===today?'<span>오늘</span>':''}${canEdit&&d>=today&&!cl?`<button type="button" data-radd="${d}">+ 예약</button>`:''}</div>
+      ${cl?`<div class="rm-x">휴원 · ${E(cl.name)}</div>`:`<div class="rm-bar">${L.map(x=>`<i class="${x.kind==='예약'?'b':''}" style="left:${pct(x.s)}%;width:${Math.max(0,pct(x.e)-pct(x.s))}%"></i>`).join('')}</div><div class="rm-t">${ticks}</div>`}${rows||(cl?'':'<div class="rm-n">하루 종일 비어 있어요</div>')}</div>`; }).join('');
+}
+function roomFormHtml(date, names, E){
+  const opt=(a,b,v)=>{ let o=''; for(let h=a;h<=b+1e-6;h+=.5) o+=`<option value="${h}" ${h===v?'selected':''}>${roomT(h)}</option>`; return o; };
+  return `<h4>연습실 예약</h4><div class="rm-fm"><label>이름<input id="rmN" list="rmL" autocomplete="off" placeholder="학생 이름"></label><datalist id="rmL">${names.map(n=>`<option value="${E(n)}"></option>`).join('')}</datalist>
+    <label>날짜<input type="date" id="rmD" value="${date}"></label><div><label>시작<select id="rmS">${opt(ROOM_OPEN,ROOM_CLOSE-.5,ROOM_OPEN)}</select></label><label>끝<select id="rmE">${opt(ROOM_OPEN+.5,ROOM_CLOSE,ROOM_OPEN+1)}</select></label></div>
+    <div class="rm-day" id="rmV"></div><div class="rm-er" id="rmR"></div><p><button type="button" class="btn secondary" id="rmX">취소</button> <button type="button" class="btn" id="rmO">예약하기</button></p></div>`;
+}
+// 겹치면 이유를, 괜찮으면 ''
+function roomCheck(r, today, L){
+  if(!r.name) return '이름을 적어주세요.'; if(!r.date || r.date<today) return '오늘부터 뒤 날짜를 골라주세요.'; if(!(r.e>r.s)) return '끝나는 시간이 시작보다 늦어야 해요.';
+  const cl=closureOn(r.date); if(cl) return `학원 휴원일이에요 (${cl.name}).`;
+  const x=L.find(y=>roomHit(r,y)); return x ? `${roomT(x.s)}~${roomT(x.e)}에 ${x.kind==='예약'?'다른 연습실예약이':'보컬수업이'} 있어요 (${roomNim(x.name)}).` : '';
+}
+function bindRoomForm(today, get, E, close, save){
+  const g=id=>document.getElementById(id), read=()=>({ name:g('rmN').value.trim(), date:g('rmD').value, s:+g('rmS').value, e:+g('rmE').value });
+  const view=()=>{ const r=read(); if(!r.date) return; const L=get(r.date).sort((a,b)=>a.s-b.s); g('rmV').innerHTML = `<b>이날 사용 중인 시간</b><br>${L.length?L.map(x=>`${roomT(x.s)}~${roomT(x.e)} ${x.kind==='예약'?'연습실예약':'보컬수업'} (${E(roomNim(x.name))})`).join('<br>'):'없어요. 하루 종일 비어 있어요.'}`; g('rmR').textContent=''; };
+  { const d=g('rmD').value, L=d?get(d):[], n=new Date(); let h=d===today?Math.max(ROOM_OPEN,Math.ceil((n.getHours()+n.getMinutes()/60)*2)/2):ROOM_OPEN; while(h+1<=ROOM_CLOSE && L.some(x=>roomHit({s:h,e:h+1},x))) h+=.5; if(h+1<=ROOM_CLOSE){ g('rmS').value=h; g('rmE').value=h+1; } }
+  let len=1; g('rmS').onchange=()=>{ g('rmE').value=Math.min(ROOM_CLOSE,+g('rmS').value+len); view(); }; g('rmE').onchange=()=>{ len=Math.max(.5,+g('rmE').value-+g('rmS').value); view(); }; g('rmD').onchange=view; view();
+  g('rmX').onclick=close; g('rmO').onclick=async()=>{ const r=read(), why=roomCheck(r,today,get(r.date||today)); if(why){ g('rmR').textContent=why; return; } g('rmO').disabled=true; if(await save(r)) close(); else g('rmO').disabled=false; };
+}
+let roomStart = null;
+const roomList = d=> sessions.filter(s=>!s.arte && s.date===d && s.st!=='noshow').map(s=>({s,st:stuOf(s.studentId)})).filter(o=>o.st && (o.st.subjects||[]).some(x=>VOCAL_IDS.includes(x))).map(({s,st})=>({ kind:'수업', id:s.id, s:tH(s.time), e:tH(s.time)+s.dur/60, name:st.name }))
+  .concat(((schedData||{}).roomBookings||[]).filter(b=>b.date===d).map(b=>({ kind:'예약', id:b.id, s:b.s, e:b.e, name:b.name })));
+const roomPanel = ()=>{ roomStart = roomStart||startOfWeek(TODAY); return `<div class="panel"><div class="rm-nav"><h3>연습실 사용 (보컬실)</h3><div class="monthnav"><button class="btn secondary tiny" data-rw="-7">◀ 지난주</button><button class="btn secondary tiny" data-rw="0">이번 주</button><button class="btn secondary tiny" data-rw="7">다음 주 ▶</button></div></div>${roomHtml(roomStart, TODAY, roomList, esc, isAdmin())}</div>`; };
+function openRoomForm(date){
+  const a=document.getElementById('ask'), close=()=>a.classList.remove('show'); a.innerHTML=`<div>${roomFormHtml(date, ((schedData||{}).students||[]).filter(s=>!s.deleted).map(s=>s.name), esc)}</div>`; a.classList.add('show');
+  bindRoomForm(TODAY, roomList, esc, close, async r=>{
+    const ok = await mutateSched(d=>{ d.roomBookings=d.roomBookings||[]; if(d.roomBookings.some(b=>b.date===r.date && roomHit(r,b))){ toast('방금 다른 분이 그 시간을 예약했어요. 다시 골라주세요.'); return false; } d.roomBookings.push({ id:nid('r'), ...r, at:new Date().toISOString() }); return true; });
+    if(ok){ roomStart=startOfWeek(r.date); render(); toast(`${roomNim(r.name)} 연습실 예약을 넣었어요.`); } else render(); return ok; });
+}
 // =================== 스케줄 패널 (관리자) ===================
 function renderSchedPanel(){
   const col = document.getElementById('schedcol');
@@ -1218,7 +1278,8 @@ function renderSchedPanel(){
   const tchips = `<div class="tchips">${Object.entries(TEACHERS).map(([id,n])=>`<button class="tchip ${spTeacher===id?'active':''}" data-spt="${id}"><i style="background:${COLORS[id]}"></i>${n}</button>`).join('')}</div>`;
 
   let body = '';
-  if(spTab==='avail' && (noAvail(spTeacher) || !hasRules(spTeacher))){
+  if(spTab==='room') body = roomPanel();
+  else if(spTab==='avail' && (noAvail(spTeacher) || !hasRules(spTeacher))){
     body = `<div class="panel"><h3>${PEOPLE[spTeacher]} 선생님</h3>${noAvail(spTeacher)?'가능시간은 아르떼 스케줄 매니저에서 봐요. 여기서는 시간표만 볼 수 있어요.':`아직 근무시간이 없어요.${isAdmin()?' 스케줄 매니저의 가능시간 탭에서 넣으면 자동으로 계산돼요.<br><button class="btn" id="workBtn" style="margin-top:10px">근무시간 넣으러 가기 →</button>':' 운영팀에 알려주세요.'}`}</div>`;
   } else if(spTab==='avail'){
     body = `
@@ -1247,7 +1308,7 @@ function renderSchedPanel(){
     cells.forEach(date=>{
       if(!date){ cal+=`<div class="cal-cell e"></div>`; return; }
       const r = workRangeOn(spTeacher, date), items=[];
-      sessions.filter(s=>s.teacherId===spTeacher && s.date===date).forEach(s=>{ const key=spTeacher+'|'+date+'|'+tH(s.time); items.push({t:s.time, k: s.arte?'arte':s.st==='noshow'?'ns':s.nt?'nt':newSessionKeys.has(key)?'new':(chgSessionKeys.has(key)?'chg':''), x:`${isDualT(spTeacher)?(KIND_IC[kindAt(spTeacher,date,tH(s.time))]||''):''}${s.first?'🌱':''}${s.time.endsWith(':00')?s.time.slice(0,2)+'시':s.time} ${s.student}${s.rl?' '+s.rl:''}${s.dur>50?' '+s.dur+'분':''}${s.st==='noshow'?' 당취':''}${s.memo?' 📝':''}`, memo:s.arte?'':s.id}); });
+      sessions.filter(s=>s.teacherId===spTeacher && s.date===date).forEach(s=>{ const key=spTeacher+'|'+date+'|'+tH(s.time); items.push({t:s.time, k: s.arte?'arte':s.st==='noshow'?'ns':s.nt?'nt':newSessionKeys.has(key)?'new':(chgSessionKeys.has(key)?'chg':''), x:`${isDualT(spTeacher)?(KIND_IC[kindAt(spTeacher,date,tH(s.time))]||''):''}${s.first?'🌱':''}${s.time.endsWith(':00')?s.time.slice(0,2)+'시':s.time} ${s.student}${s.rl?' '+s.rl:''}${s.dur>50?' '+s.dur+'분':''}${s.end?' E':''}${s.st==='noshow'?' 당취':''}${s.memo?' 📝':''}`, memo:s.arte?'':s.id}); });
       const cd = closureOn(date, spTeacher);
       if(r && !cd) for(const h of r.hours){
         const t=hh(h); if(items.find(i=>i.t===t)) continue;
@@ -1271,12 +1332,15 @@ function renderSchedPanel(){
       ${cal}</div>`;
   }
 
-  col.innerHTML = !isAdmin() ? `<button class="btn secondary backfeed" id="backFeed" style="margin-bottom:10px">← 업무톡으로 돌아가기</button>${noAvail(viewer)?'':`<div class="subtabs"><button data-spv="cal" class="${spTab==='cal'?'active':''}">내 시간표</button><button data-spv="avail" class="${spTab==='avail'?'active':''}">내 가능시간</button></div>`}${body}` : `
+  col.innerHTML = !isAdmin() ? `<button class="btn secondary backfeed" id="backFeed" style="margin-bottom:10px">← 업무톡으로 돌아가기</button><div class="subtabs"><button data-spv="cal" class="${spTab==='cal'?'active':''}">내 시간표</button>${noAvail(viewer)?'':`<button data-spv="avail" class="${spTab==='avail'?'active':''}">내 가능시간</button>`}<button data-spv="room" class="${spTab==='room'?'active':''}">연습실 사용 (보컬실)</button></div>${body}` : `
     <button class="btn secondary only-narrow backfeed" id="backFeed" style="margin-bottom:10px">← 업무톡으로 돌아가기</button>
-    <div class="sp-title"><div><h2>스케줄 · 가능시간</h2><span class="muted">에이블 스케줄 매니저와 같은 데이터예요</span></div><button class="btn" id="spRegister">+ 신규 학생 등록</button></div>
-    ${tchips}
-    <div class="subtabs"><button data-spv="avail" class="${spTab==='avail'?'active':''}">가능시간</button><button data-spv="cal" class="${spTab==='cal'?'active':''}">시간표</button></div>
+    <div class="sp-title"><div><h2>스케줄 · 가능시간</h2><span class="muted">에이블 스케줄 매니저와 같은 데이터예요</span></div><div style="display:flex; gap:8px; flex-wrap:wrap"><button class="btn secondary" data-gosched>📅 스케줄 매니저 바로가기</button><button class="btn" id="spRegister">+ 신규 학생 등록</button></div></div>
+    ${spTab==='room'?'':tchips}
+    <div class="subtabs"><button data-spv="avail" class="${spTab==='avail'?'active':''}">가능시간</button><button data-spv="cal" class="${spTab==='cal'?'active':''}">시간표</button><button data-spv="room" class="${spTab==='room'?'active':''}">연습실 사용 (보컬실)</button></div>
     ${body}`;
+  col.querySelectorAll('[data-radd]').forEach(b=> b.onclick=()=> openRoomForm(b.dataset.radd));
+  col.querySelectorAll('[data-rdel]').forEach(b=> b.onclick=async()=>{ const x=((schedData||{}).roomBookings||[]).find(y=>y.id===b.dataset.rdel); if(!x || !await askOk(`${fmtSD(x.date)} ${roomT(x.s)}~${roomT(x.e)} ${roomNim(x.name)} 연습실 예약을 취소할까요?`,{yes:'예약 취소'})) return; const ok=await mutateSched(d=>{ d.roomBookings=(d.roomBookings||[]).filter(y=>y.id!==x.id); return true; }); if(ok){ render(); toast('연습실 예약을 취소했어요.'); } });
+  col.querySelectorAll('[data-rw]').forEach(b=> b.onclick=()=>{ const n=+b.dataset.rw; roomStart = n ? addDays(roomStart,n) : startOfWeek(TODAY); render(); });
   col.querySelectorAll('[data-memo]').forEach(b=> b.onclick=()=> openStuInfo(b.dataset.memo));
   col.querySelectorAll('[data-dur]').forEach(b=> b.onclick=()=>{ spDur=+b.dataset.dur; render(); });
   const wb=document.getElementById('workBtn'); if(wb) wb.onclick=goSched;
@@ -1295,8 +1359,9 @@ function renderSchedPanel(){
 
 // =================== 새로 올리기 / 수정 ===================
 // 예약 = 지금 스케줄 매니저 '신규 학생 등록'과 같은 방식 (과목 · 등록 방식 3가지 · 상세정보)
-const SUBJECT_CATEGORIES = [ { name:'과목', items:[['acting_audition','연기오디션'],['acting_hobby','연기취미'],['mind_acting','마인드액팅'],['musical_hobby','뮤지컬취미'],['musical_audition','뮤지컬오디션'],['vocal_hobby','보컬취미'],['vocal_audition','보컬오디션'],['dance','무용']] } ];
+const SUBJECT_CATEGORIES = [ { name:'과목', items:[['acting_audition','연기오디션'],['acting_hobby','연기취미'],['mind_acting','마인드액팅'],['musical_hobby','뮤지컬취미'],['musical_audition','뮤지컬오디션'],['dance','무용']] } ];
 const SUBJECT_BY_ID = {}; SUBJECT_CATEGORIES.forEach(c=>c.items.forEach(([id,label])=>SUBJECT_BY_ID[id]={label}));
+SUBJECT_BY_ID.vocal_hobby = SUBJECT_BY_ID.musical_hobby; SUBJECT_BY_ID.vocal_audition = SUBJECT_BY_ID.musical_audition;
 const isRecStu = st=> !!st;   // 에이블은 모두 결제주기(4·8회)마다 1/4 → 4/4 → 다시 1/4
 const cycOf = st=> (st && st.paymentCycle===8) ? 8 : 4;
 const isDueR = (cyc, r)=> r===1 || r%cyc===0;
@@ -1478,6 +1543,25 @@ function openComposer(edit, source){
   // ===== 일정변경 → 스케줄 바로 반영 (선생님은 운영팀 승인 후)
   const chgSel = {};   // 세션id → { on, act:'move'|'delay'|'cancel', date, h, t }
   let chgStu = null; const chgAdds = [];   // 회차 추가: { date, h, hRaw, t }
+  // ===== 연장: 다니던 요일·시간 그대로 숫자만큼 이어 붙이기 (주 2회 학생은 두 요일 모두)
+  let extN = 52, cxFrom = TODAY;
+  function extPlan(){
+    const all = chgStu ? chgSessions(chgStu.id, true) : []; if(!all.length) return { out:[], skipped:[], pats:[] };
+    const last = all[all.length-1].date, by = {};
+    all.filter(x=>x.date>=addDays(last,-55)).forEach(x=>{ const k=weekdayOf(x.date)+'|'+x.time+'|'+x.teacherId; (by[k]=by[k]||[]).push(x); });
+    let pats = Object.values(by).filter(g=>g.length>1 && g[g.length-1].date>=addDays(last,-13)).map(g=>g[g.length-1]);
+    if(!pats.length) pats = [all[all.length-1]];
+    pats = pats.map(x=>{ let d=addDays(x.date,7); while(d<=last || d<TODAY) d=addDays(d,7); return { next:d, h:tH(x.time), t:x.teacherId, dur:x.duration||50 }; }).sort((a,b)=>(a.next+hh(a.h)).localeCompare(b.next+hh(b.h)));
+    const show = pats.map(p=>({...p})), out=[], skipped=[]; let g=0;
+    while(out.length<extN && g<extN+80){ g++; const p=pats.reduce((a,b)=>(a.next+hh(a.h))<=(b.next+hh(b.h))?a:b); const e=checkSlot(p.t,p.next,p.h,null,p.dur); if(e) skipped.push({date:p.next,why:skipWhy(e)}); else out.push({date:p.next,h:p.h,t:p.t,dur:p.dur}); p.next=addDays(p.next,7); }
+    return { out, skipped, pats:show, last };
+  }
+  const extTxt = r=> r.pats.map(p=>`매주 ${DAYN[weekdayOf(p.next)]} ${hourKo(p.h)}`).join(' + ');
+  function extPrev(){
+    if(!(extN>0) || extN>120) return '<span class="cx">1~120 사이 숫자를 적어주세요.</span>';
+    const r = extPlan(), a=r.out[0], z=r.out[r.out.length-1], cy=cycOf(chgStu); if(!a) return '<span class="cx">이어 붙일 자리를 찾지 못했어요.</span>';
+    return `<b>${fmtYD(a.date)}부터 ${fmtYD(z.date)}까지 ${r.out.length}회</b><br>${extTxt(r)} · ${[...new Set(r.pats.map(p=>PEOPLE[p.t]))].join(', ')} 선생님<br><span class="muted">회차는 ${cy}회씩 자동으로 이어져요 (1/${cy} → ${cy}/${cy} → 다시 1/${cy})</span>${r.out.length<extN?`<div class="sk">⚠️ ${extN}회 중 ${r.out.length}회만 자리가 있어요.</div>`:''}${r.skipped.length?`<div class="sk">건너뛴 날: ${r.skipped.slice(0,8).map(x=>fmtYD(x.date)+' '+esc(x.why)).join(', ')}${r.skipped.length>8?` 외 ${r.skipped.length-8}일`:''} (그만큼 뒤로 이어서 횟수를 맞춰요)</div>`:''}`;
+  }
   let chgMode = null; const chgPkg = { start:'', h:null, t:'', n:8 };   // 📦 과정 추가(연장)
   const pkgDates = ()=>{ const out=[], skipped=[]; if(!chgPkg.start || chgPkg.h==null || !chgPkg.t || !(chgPkg.n>0)) return { out, skipped };
     let d=chgPkg.start, g=0; while(out.length<chgPkg.n && g<chgPkg.n+40){ g++; const e=checkSlot(chgPkg.t,d,chgPkg.h,out.map(x=>({who:chgPkg.t,date:x,h:chgPkg.h}))); if(e) skipped.push({date:d,why:e}); else out.push(d); d=addDays(d,7); }
@@ -1510,6 +1594,15 @@ function openComposer(edit, source){
     if(!cands.length){ box.innerHTML = `<div class="chg"><div class="muted">스케줄 매니저에서 '${esc(name)}' 학생을 찾지 못했어요. 목록에서 골라주세요. (글만 올리는 건 그대로 돼요)</div></div>`; chgStu=null; return; }
     const stu = cands.length===1 ? cands[0] : cands.find(x=> chgSessions(x.id).some(y=>ALL_TEACHERS[y.teacherId] && ALL_TEACHERS[y.teacherId].branch===curBranch())) || cands[0];
     if(!chgStu || chgStu.id!==stu.id){ chgStu = stu; Object.keys(chgSel).forEach(k=>delete chgSel[k]); chgAdds.length = 0; chgMode = null; chgPkg.start=''; }
+    if(tag==='연장'){
+      const all = chgSessions(stu.id, true), L = all[all.length-1];
+      box.innerHTML = `<div class="chg ext"><div class="chg-h">연장 <span class="muted">${isAdmin()?'· 올리면 스케줄에 바로 들어가요':'· 운영팀이 승인하면 스케줄에 들어가요'}</span></div>
+        ${L?`지금 마지막 수업: <b>${fmtYD(L.date)} ${hourKo(tH(L.time))}</b> (${rlab(stu,L.round)}회차)
+        <div class="q"><input type="number" id="extN" min="1" max="120" value="${extN||''}" inputmode="numeric"> <b>회 더</b>${[4,8,12,24,52].map(n=>`<button type="button" data-extn="${n}">${n}회</button>`).join('')}</div>
+        <div class="r" id="extPrev">${extPrev()}</div>`:'<div class="muted">등록된 수업이 없어서 이어 붙일 수 없어요. 예약으로 등록해주세요.</div>'}</div>`;
+      const inp = document.getElementById('extN'); if(inp){ const up=()=>{ extN=parseInt(inp.value,10)||0; document.getElementById('extPrev').innerHTML=extPrev(); }; inp.oninput=up; box.querySelectorAll('[data-extn]').forEach(b=> b.onclick=()=>{ inp.value=b.dataset.extn; up(); }); }
+      return;
+    }
     if(tag==='취소'){
       // ===== 수강 취소: 지금까지 수업 전체를 표로 → 고른 회차만 취소
       const all = chgSessions(stu.id, true);
@@ -1517,18 +1610,22 @@ function openComposer(edit, source){
       const nSel = all.filter(x=>(chgSel[x.id]||{}).on).length;
       box.innerHTML = `<div class="chg"><div class="chg-h">❌ 수강 취소 <span class="muted">· 취소할 회차를 체크하세요 ${isAdmin()?'· 올리면 스케줄에서 바로 빠져요':'· 운영팀이 승인하면 스케줄에서 빠져요'}</span></div>
         <div class="cx-sum">수강함 <b>${past.length}회</b> · 남은 수업 <b>${fut.length}회</b> · 취소 선택 <b class="cx">${nSel}회</b></div>
+        <div class="cx-from"><b>이 날짜부터 뒤 회차 전부 취소 (E 처리)</b><input type="date" id="cxFrom" value="${cxFrom}"> <button type="button" class="btn" id="cxFromBtn">전부 선택</button></div>
         <div class="row" style="gap:6px; margin:6px 0">
           <button type="button" class="btn secondary tiny" id="cxAllFut">남은 수업 전체 선택</button>
           <button type="button" class="btn secondary tiny" id="cxNone">선택 해제</button>
         </div>
-        ${all.length ? `<table class="cx-t"><thead><tr><th></th><th>회차</th><th>날짜</th><th>시간</th><th>강사</th><th>상태</th></tr></thead><tbody>
+        ${all.length ? `<div class="cx-scroll"><table class="cx-t"><thead><tr><th></th><th>회차</th><th>날짜</th><th>시간</th><th>강사</th><th>상태</th></tr></thead><tbody>
           ${all.map(x=>{ const on=(chgSel[x.id]||{}).on, done=x.date<TODAY;
             return `<tr class="${on?'sel':''} ${done?'done':''}"><td><input type="checkbox" data-cx="${x.id}" ${on?'checked':''}></td><td>${rlab(stu,x.round,x.totalRounds)}</td><td>${fmtSD(x.date)}</td><td>${hourKo(tH(x.time))}</td><td>${esc(PEOPLE[x.teacherId]||'')}</td><td>${on?'<b class="cx">취소</b>':done?'<span class="muted">수강함</span>':'예정'}</td></tr>`; }).join('')}
-        </tbody></table>` : '<div class="muted">등록된 수업이 없어요.</div>'}
+        </tbody></table></div>` : '<div class="muted">등록된 수업이 없어요.</div>'}
         <div class="muted" style="font-size:12px; margin-top:6px">지난 수업(수강함)도 잘못 들어간 거면 체크해서 뺄 수 있어요. 취소하면 그 뒤 회차 번호가 다시 매겨져요.</div>
       </div>`;
       box.querySelectorAll('[data-cx]').forEach(el=> el.onchange=()=>{ readChg(); setTimeout(drawChg,0); });
       const sel = on=> xs=> xs.forEach(x=>{ const o=chgSel[x.id]=chgSel[x.id]||{}; o.on=on; o.act='cancel'; });
+      { const y=drawChg.top||0, sc=box.querySelector('.cx-scroll'); if(sc){ sc.scrollTop=y; sc.onscroll=()=>{ drawChg.top=sc.scrollTop; }; } }
+      document.getElementById('cxFrom').onchange=e=>{ cxFrom=e.target.value||TODAY; };
+      document.getElementById('cxFromBtn').onclick=()=>{ cxFrom=document.getElementById('cxFrom').value||TODAY; const L=all.filter(x=>x.date>=cxFrom); if(!L.length) return toast('그 날짜 뒤로 남은 수업이 없어요.'); sel(false)(all); sel(true)(L); drawChg(); { const sc=box.querySelector('.cx-scroll'), tr=sc&&sc.querySelector('tr.sel'); if(tr) sc.scrollTop=tr.offsetTop-sc.offsetTop-40; } toast(`${fmtYD(cxFrom)}부터 ${L.length}회를 선택했어요. '올리기'를 누르면 취소돼요.`); };
       document.getElementById('cxAllFut').onclick=()=>{ sel(true)(fut); drawChg(); };
       document.getElementById('cxNone').onclick=()=>{ sel(false)(all); drawChg(); };
       return;
@@ -1560,7 +1657,7 @@ function openComposer(edit, source){
         </div>
         <div id="pkPrev">${pkPrevHtml()}</div>`; })() : ''}
       ${chgMode==='round' ? `${chgAdds.map((a,i)=>`<div class="add-r"><span class="rn add">추가 ${i+1}</span><input type="date" data-ad="${i}" value="${a.date}"> ${tIn(`data-ah="${i}"`, a.h)} <select data-at="${i}">${tOptsB(a.t)}</select> <button class="btn secondary tiny" data-arm="${i}" type="button">빼기</button></div>`).join('')}
-      <button class="btn secondary tiny" id="chgAddBtn" type="button" style="margin-top:6px">＋ 회차 하나 더</button> <button class="btn secondary tiny" id="chgAdd4" type="button" style="margin-top:6px">＋ 매주 4회 이어서</button>` : ''}
+      <button class="btn secondary tiny" id="chgAddBtn" type="button" style="margin-top:6px">＋ 회차 하나 더</button> <span class="muted">여러 회차를 이어 붙일 때는 위 말머리에서 <b>연장</b>을 골라주세요.</span>` : ''}
     </div>`;
     // 날짜·시간·숫자 칸은 타이핑 중에 다시 그리면 커서가 튕겨서(특히 연도) 값만 읽어요. 체크·선택만 화면을 다시 그려요.
     box.querySelectorAll('input,select').forEach(el=>{
@@ -1575,7 +1672,6 @@ function openComposer(edit, source){
       if(chgMode==='round' && !chgAdds.length) setTimeout(()=>{ const a=document.getElementById('chgAddBtn'); a&&a.click(); },0);
       drawChg();
     });
-    const a4 = document.getElementById('chgAdd4'); if(a4) a4.onclick=()=>{ const n = chgAdds.length<=1 ? 4-chgAdds.length : 4; for(let i=0;i<n;i++) document.getElementById('chgAddBtn').click(); };
     const ab = document.getElementById('chgAddBtn'); if(ab) ab.onclick=()=>{
       readChg();
       const all = (d.sessions||[]).filter(x=>x.studentId===stu.id && x.status!=='delayed_moved').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -1591,8 +1687,8 @@ function openComposer(edit, source){
   }
   function infoForm(){
     return `
-      <div class="field"><label>말머리</label>${radio('fTag',['일정변경','취소','안내'], c?c.tag:'안내')}</div>
-      <div class="field"><label>학생 ${c?'(선택)':'(일정변경·취소는 학생을 고르면 회차가 나와요)'}</label><input id="fStudent" list="stuList" autocomplete="off" placeholder="이름 일부를 치면 목록이 나와요" value="${esc(c?c.student:'')}"><datalist id="stuList">${stuOptions()}</datalist></div>
+      <div class="field"><label>말머리</label>${radio('fTag',['일정변경','연장','취소','안내'], c?c.tag:'안내')}</div>
+      <div class="field"><label>학생 ${c?'(선택)':'(일정변경·연장·취소는 학생을 고르면 회차가 나와요)'}</label><input id="fStudent" list="stuList" autocomplete="off" placeholder="이름 일부를 치면 목록이 나와요" value="${esc(c?c.student:'')}"><datalist id="stuList">${stuOptions()}</datalist></div>
       ${c ? (c.chg ? `<div class="muted" style="margin:-4px 0 10px">스케줄 변경 내용은 수정할 수 없어요. 바꾸려면 새로 올려주세요.</div>` : '') : `<div id="chgBox"></div>`}
       <div class="field"><label>강사 지정 (같이 수업 들어가는 강사도 · 아무도 안 고르면 전체 공지)</label>${teacherPills(c?c.teachers:(isAdmin()?[]:[viewer]))}</div>
       <div class="field"><label>내용 ${c?'':'<span class="muted" style="font-weight:400">(일정변경에 쓰면 스케줄 매니저 메모에도 들어가요)</span>'}</label><textarea id="fText" rows="3" placeholder="예: 학생 사정으로 변경">${esc(c?c.text:'')}</textarea></div>`;
@@ -1677,7 +1773,14 @@ function openComposer(edit, source){
       readChg();
       const items = chgStu ? chgSessions(chgStu.id, rv('fTag')==='취소').filter(x=>(chgSel[x.id]||{}).on).map(x=>{ const o=chgSel[x.id]; const act=o.act||(rv('fTag')==='취소'?'cancel':'move');
         return { sessId:x.id, act, dur:x.duration||50, from:{ date:x.date, h:tH(x.time), t:x.teacherId, r:x.round, tr:x.totalRounds, l:rlab(chgStu, x.round, x.totalRounds) }, to: act==='move' ? { date:o.date||x.date, h:o.h, t:o.t||x.teacherId } : null }; }) : [];
-      let pkgN = 0;
+      let pkgN = 0, extInfo = null;
+      if(rv('fTag')==='연장'){
+        if(!chgStu) return toast('학생을 목록에서 골라주세요.');
+        if(!(extN>0) || extN>120) return toast('연장할 횟수를 1~120 사이로 적어주세요.');
+        const r = extPlan(); if(!r.out.length) return toast('이어 붙일 자리를 찾지 못했어요.'); if(r.out.length<extN) return toast(`${extN}회 중 ${r.out.length}회만 자리가 있어요. 횟수를 줄여주세요.`);
+        items.length = 0; r.out.forEach(x=> items.push({ act:'add', ext:true, dur:x.dur, from:null, to:{ date:x.date, h:x.h, t:x.t } }));
+        extInfo = { n:r.out.length, txt:`${fmtYD(r.out[0].date)}부터 ${extTxt(r)} · ${fmtYD(r.out[r.out.length-1].date)}까지`, cy:cycOf(chgStu) };
+      }
       if(chgStu && chgMode==='round') chgAdds.forEach(a=> items.push({ act:'add', dur:a.dur||50, from:null, to:{ date:a.date, h:a.h, t:a.t } }));
       if(chgStu && chgMode==='pkg'){
         if(chgPkg.h==null) return toast('추가 연장 과정의 시간을 19:30처럼 써주세요.');
@@ -1702,7 +1805,8 @@ function openComposer(edit, source){
       if(items.length){
         base.student = chgStu.name; base.studentId = chgStu.id;
         if(!base.teachers.length) base.teachers = [...new Set(items.flatMap(it=>[it.from&&it.from.t, it.to&&it.to.t]).filter(Boolean))];
-        base.chg = { items, status: isAdmin() ? 'applying' : 'pending' };
+        base.chg = { items, status: isAdmin() ? 'applying' : 'pending' }; if(extInfo) base.chg.ext = extInfo;
+        { const cs = items.filter(i=>i.act==='cancel'), f = cs.map(i=>i.from.date).sort()[0], ids = new Set(cs.map(i=>i.sessId)); if(cs.length>1 && chgSessions(chgStu.id,true).every(x=>x.date<f || ids.has(x.id))) base.chg.endFrom = f; }
         if(rv('fTag')==='취소'){ const all=chgSessions(chgStu.id,true); base.chg.cxSum = { taken: all.filter(x=>x.date<TODAY).length, left: all.filter(x=>x.date>=TODAY).length, cancel: items.filter(i=>i.act==='cancel').length }; } if(pkgN){ base.chg.pkgN = pkgN; const lb=(chgStu.subjects||[]).map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean).join('·'); base.chg.pkgName = `${lb?lb+' ':''}${pkgN}회 과정`; }
       }
     }
@@ -1968,8 +2072,8 @@ function cardTitle(c, kind){
   const ed = kind==='edit' ? '수정 · ' : '';
   if(c.type==='book') return `📅 ${kind==='edit'?'예약 수정':'새 예약'} · ${c.student||''}`;
   if(c.type==='pay') return `💳 결제 ${ed}· ${c.student||''}`;
-  if(c.type==='info' && c.chg && c.chg.status==='pending') return `🔁 일정변경 승인 요청 · ${c.student||''}`;
-  if(c.type==='info' && c.chg) return `🔁 일정변경 · ${c.student||''}`;
+  if(c.type==='info' && c.chg && c.chg.status==='pending') return `🔁 ${c.tag||'일정변경'} 승인 요청 · ${c.student||''}`;
+  if(c.type==='info' && c.chg) return `🔁 ${c.tag||'일정변경'} · ${c.student||''}`;
   if(c.type==='info') return `📢 ${c.tag||'안내'}${kind==='edit'?' 수정':''}${c.student?' · '+c.student:(!(c.teachers||[]).length?' · 전체 공지':'')}`;
   return `💬 업무톡 ${ed}`;
 }
@@ -2018,7 +2122,7 @@ async function focusCard(reload){
   mobileView='feed'; render();
   setTimeout(()=>{ const el=document.getElementById('card-'+c.id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),2500); } },80);
 }
-document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#backFeed')){ mobileView='feed'; render(); window.scrollTo(0,0); } });
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('[data-gosched]')){ if(DEMO) parent.postMessage('open:main','*'); else window.open('index.html','able-sched'); return; } if(e.target.closest && e.target.closest('#backFeed')){ mobileView='feed'; render(); window.scrollTo(0,0); } });
 window.addEventListener('hashchange', ()=>{ if(authed) focusCard(true); });
 document.addEventListener('visibilitychange', ()=>{ if(authed && document.visibilityState==='visible' && location.hash.startsWith('#card-')) focusCard(true); });
 

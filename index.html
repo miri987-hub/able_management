@@ -277,6 +277,15 @@
   .tt-cell.notice-pending{color:#1F63E0; background:#E1ECFF;} .notice-tag{color:#1F63E0;}
   .snote{background:#FFF7D6; border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;} .snote b{display:block; font-size:13px; margin-bottom:3px;}
   .sdl{margin:0;} .sdl dt{font-size:13.5px; font-weight:800; color:var(--navy);} .sdl dd{margin:3px 0 11px; padding:0 0 11px 22px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; border-bottom:1px solid var(--line);} .sdl dd:last-child{border-bottom:0; margin-bottom:0;}
+  .rm-nav{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;} .rm-nav h3{margin:0 !important; font-size:17px !important;}
+  .rm-key{display:flex; gap:14px; font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;} .rm-key i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rm-key .k1{background:#23315F;} .rm-key .k2{background:#E0A93B;} .rm-key .k3{background:#E7EAF3;}
+  .rm-d{padding:13px 0; border-top:1px solid var(--line);} .rm-d.past{opacity:.45;} .rm-h{font-size:15px; margin-bottom:7px; display:flex; align-items:center; gap:7px;} .rm-h span{background:#23315F; color:#fff; border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px;} .rm-h button{margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:999px; font:inherit; font-size:13px; font-weight:700; padding:6px 13px; cursor:pointer; color:#23315F;}
+  .rm-bar{position:relative; height:16px; background:#E7EAF3; border-radius:4px; overflow:hidden;} .rm-bar i{position:absolute; top:0; bottom:0; background:#23315F;} .rm-bar i.b{background:#E0A93B;}
+  .rm-t{position:relative; height:17px; font-size:11px; color:var(--ink-soft); margin:2px 0 5px;} .rm-t span{position:absolute; white-space:nowrap; transform:translateX(-50%);} .rm-t span:first-child{transform:none;} .rm-t span:last-child{transform:translateX(-100%);}
+  .rm-r{font-size:14.5px; line-height:1.9;} .rm-r b{color:#23315F;} .rm-r.b b{color:#8F6410;} .rm-r u{text-decoration:none; color:var(--red); font-weight:800; font-size:12.5px;} .rm-r button{border:0; background:none; color:var(--red); font:inherit; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:4px;}
+  .rm-n{font-size:13.5px; color:var(--ink-soft);} .rm-x{color:var(--red); font-size:13.5px; font-weight:700;}
+  .rm-fm{white-space:normal;} .rm-fm label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px; flex:1;} .rm-fm input,.rm-fm select{display:block; width:100%; margin-top:4px; border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; font-size:16px; color:var(--ink); background:#fff;} .rm-fm > div:not([id]){display:flex; gap:10px;} .rm-day{background:#F1F3F8; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6;} .rm-er{color:var(--red); font-weight:700; font-size:13.5px; min-height:20px; margin-top:8px;} .rm-fm p{display:flex; gap:8px; justify-content:flex-end; margin:8px 0 0 !important;}
+  .end-tag{background:#C93A3A; color:#fff; border-radius:4px; padding:0 4px; font-weight:800; font-style:normal;}
   .field input[type=checkbox],.field input[type=radio]{min-width:0; width:auto; padding:0;}
   .panel,.ov-card,.me-av{border:0; border-radius:18px; box-shadow:0 2px 10px rgba(24,34,72,.10);} .btn{border-radius:999px;} .btn.small{border-radius:999px;}
   .durs{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:0 0 12px;} .durs button{border:0; background:#fff; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; color:var(--ink);} .durs button.on{background:var(--navy); color:#fff;}
@@ -353,7 +362,7 @@ let baseData = null;           // 서버에 마지막으로 확인된 내용 (�
 let saveRetryTimer = null;
 let saveFailCount = 0;
 
-function emptyData(){ return { teachers: [], students: [], sessions: [], blocks: [], workRules: [], closures: [] }; }
+function emptyData(){ return { teachers: [], students: [], sessions: [], blocks: [], workRules: [], closures: [], roomBookings: [] }; }
 function cloneJSON(x){ return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
 function jsonEq(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
 
@@ -364,7 +373,7 @@ function sameInstant(a, b){
   return !isNaN(ta) && ta === tb;
 }
 
-const MERGE_COLLECTIONS = ['teachers','students','sessions','blocks','workRules','closures'];
+const MERGE_COLLECTIONS = ['teachers','students','sessions','blocks','workRules','closures','roomBookings'];
 
 // 한 항목(학생 1명, 수업 1개 등)을 칸(필드) 단위로 병합해요. 내가 바꾼 칸은 내 값,
 // 내가 안 건드린 칸은 서버(다른 사람) 값으로. 객체는 그대로 두고 안의 값만 바꿔서,
@@ -556,6 +565,7 @@ function safeToRerender(){
   if(!appUnlocked) return false;
   const backdrop = document.getElementById('modalBackdrop');
   if(backdrop && backdrop.classList.contains('show')) return false;
+  const big = document.getElementById('bigBd'); if(big && big.classList.contains('show')) return false;
   const ae = document.activeElement;
   if(ae && ['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)) return false;
   return true;
@@ -914,24 +924,26 @@ const SUBJECT_CATEGORIES = [
     { id:'mind_acting', label:'마인드액팅', abbr:'마인드' },
     { id:'musical_hobby', label:'뮤지컬취미', abbr:'뮤취' },
     { id:'musical_audition', label:'뮤지컬오디션', abbr:'뮤오' },
-    { id:'vocal_hobby', label:'보컬취미', abbr:'보취' },
-    { id:'vocal_audition', label:'보컬오디션', abbr:'보오' },
     { id:'dance', label:'무용', abbr:'무용' },
   ]},
 ];
 const SUBJECT_BY_ID = {};
 SUBJECT_CATEGORIES.forEach(cat=> cat.items.forEach(it=> SUBJECT_BY_ID[it.id]=it));
+// 보컬 = 뮤지컬로 통합. 이미 보컬로 등록된 학생도 뮤지컬로 보여요 (수정 창에서 저장하면 뮤지컬로 바뀌어요)
+const MERGED_SUBJECT = { vocal_hobby:'musical_hobby', vocal_audition:'musical_audition' };
+Object.entries(MERGED_SUBJECT).forEach(([o,n])=> SUBJECT_BY_ID[o]=SUBJECT_BY_ID[n]);
+const mergedSubjects = ids=> [...new Set((ids||[]).map(x=>MERGED_SUBJECT[x]||x))];
 
 function subjectAbbr(student){
   if(!student || !student.subjects || student.subjects.length===0) return '';
-  return student.subjects.map(id=> SUBJECT_BY_ID[id] ? SUBJECT_BY_ID[id].abbr : '').join('');
+  return mergedSubjects(student.subjects).map(id=> SUBJECT_BY_ID[id] ? SUBJECT_BY_ID[id].abbr : '').join('');
 }
 function subjectLabelsFull(student){
   if(!student || !student.subjects || student.subjects.length===0) return '-';
-  return student.subjects.map(id=> SUBJECT_BY_ID[id] ? SUBJECT_BY_ID[id].label : null).filter(Boolean).join(', ');
+  return mergedSubjects(student.subjects).map(id=> SUBJECT_BY_ID[id] ? SUBJECT_BY_ID[id].label : null).filter(Boolean).join(', ');
 }
 function subjectCheckboxesHtml(selectedIds, classNameForInputs){
-  const selected = selectedIds || [];
+  const selected = mergedSubjects(selectedIds);
   return SUBJECT_CATEGORIES.map(cat=>`
     <div style="margin-bottom:6px">
       <div class="muted" style="font-weight:700; margin-bottom:4px">${cat.name}</div>
@@ -1200,7 +1212,7 @@ function render(){
   // 스케줄/학생 관리/강사 관리 are admin-only screens and should never be
   // reachable via a teacher's personal link or the role switcher.
   _ix.sig = null;
-  if(currentRole !== 'admin' && currentTab !== 'timetable' && !(currentTab==='avail' && !noAvail(currentRole))){
+  if(currentRole !== 'admin' && currentTab !== 'timetable' && currentTab !== 'room' && !(currentTab==='avail' && !noAvail(currentRole))){
     currentTab = 'timetable';
   }
   const app = document.getElementById('app');
@@ -1226,6 +1238,7 @@ function render(){
       ${isAdmin ? `<button data-tab="schedule" class="${currentTab==='schedule'?'active':''}">스케줄</button>` : ''}
       <button data-tab="timetable" class="${currentTab==='timetable'?'active':''}">시간표</button>
       ${isAdmin || !noAvail(currentRole) ? `<button data-tab="avail" class="${currentTab==='avail'?'active':''}">가능시간</button>` : ''}
+      <button data-tab="room" class="${currentTab==='room'?'active':''}">연습실 사용 (보컬실)</button>
       ${isAdmin ? `<button data-tab="students" class="${currentTab==='students'?'active':''}">학생 관리</button>` : ''}
       ${isAdmin ? `<button data-tab="teachers" class="${currentTab==='teachers'?'active':''}">강사 관리</button>` : ''}
     </nav>
@@ -1265,6 +1278,7 @@ function render(){
   const content = document.getElementById('tabContent');
   if(currentTab==='schedule') content.innerHTML = '', renderSchedule(content);
   if(currentTab==='timetable') content.innerHTML = '', renderTimetable(content);
+  if(currentTab==='room') renderRoom(content);
   if(currentTab==='avail') content.innerHTML = '', renderAvail(content);
   if(currentTab==='students') content.innerHTML = '', renderStudents(content);
   if(currentTab==='teachers') content.innerHTML = '', renderTeachers(content);
@@ -1659,7 +1673,7 @@ function renderTimetable(root){
           const hasNote = s.notes && s.notes.trim();
           const noteCls = hasNote ? ' has-note' : '';
           const noteTitle = hasNote ? ` title="📝 ${escapeHtml(s.notes)}"` : '';
-          return `<div class="tt-cell ${cls}${dueCls}${noticeCls}${noteCls}" data-session-id="${s.id}"${noteTitle}>${noshowPrefix}${duePrefix}${s.time} ${studentName(s.studentId)}${abbr?' '+abbr:''} ${pc.pos}/${pc.cycle}</div>`;
+          return `<div class="tt-cell ${cls}${dueCls}${noticeCls}${noteCls}" data-session-id="${s.id}"${noteTitle}>${noshowPrefix}${duePrefix}${s.time} ${studentName(s.studentId)}${abbr?' '+abbr:''} ${pc.pos}/${pc.cycle}${isEndSession(s)?' <i class="end-tag">E</i>':''}</div>`;
         }).join('')}
       </div>`;
     });
@@ -1697,7 +1711,7 @@ function openSessionQuickView(id){
     ? `<div class="snote"><b>📝 이 날짜 메모</b>${escapeHtml(s.notes)}</div>`
     : '';
   body.innerHTML = `
-    <h4>${studentName(s.studentId)} · ${pc.pos}/${pc.cycle}${pc.due ? (isNew ? ' <span class="new-tag">신규</span>' : ' <span class="pay-tag">결제!</span>') : ''}${s.status==='noshow' ? ' <span class="noshow-tag">당취</span>' : ''}</h4>
+    <h4>${studentName(s.studentId)} · ${pc.pos}/${pc.cycle}${isEndSession(s)?' <span class="end-tag">E 마지막 수업</span>':''}${pc.due ? (isNew ? ' <span class="new-tag">신규</span>' : ' <span class="pay-tag">결제!</span>') : ''}${s.status==='noshow' ? ' <span class="noshow-tag">당취</span>' : ''}</h4>
     <div class="muted">${fmtDate(s.date)} ${s.time} · ${teacherName(s.teacherId)} 강사 · 상태: ${statusLabel}</div>
     <div class="divider"></div>
     <div class="actions-cell">${actionButtonsHTML(s)}</div>
@@ -1778,7 +1792,7 @@ function renderSessionRow(s){
     <td>${s.time}</td>
     <td>${pc.due ? (isNew ? '<span class="new-tag">🌱신규 </span>' : '<span class="pay-tag">⭐결제! </span>') : ''}${s.status==='noshow' ? '<span class="noshow-tag">❗당취 </span>' : ''}${nameInner}</td>
     <td>${subjectLabelsFull(student)}</td>
-    <td>${pc.pos}/${pc.cycle}</td>
+    <td>${pc.pos}/${pc.cycle}${isEndSession(s)?' <span class="end-tag">E</span>':''}</td>
     <td>${teacherName(s.teacherId)}</td>
     <td><span class="badge ${cls}">${label}</span></td>
     <td class="actions-cell">${actionButtonsHTML(s)}</td>
@@ -2443,9 +2457,10 @@ function openStudentEditModal(studentId){
     <div class="muted" style="margin-bottom:8px">${studentScheduleSummary(studentId)}</div>
     <div class="muted">특정 하루만 시간을 바꾸고 싶으면, 스케줄·시간표에서 그 수업을 눌러 '시간변경'을 쓰세요. 여기서는 요일·시간을 통째로 바꾸는 것만 해요.</div>
     <div class="divider"></div>
-    <div class="muted" style="font-weight:700; margin-bottom:6px">환불 / 잔여 수업 전체 취소</div>
-    <div class="muted" style="margin-bottom:8px">오늘 날짜를 기준으로, 아직 지나지 않은(오늘 포함 이후) 수업을 한 번에 모두 취소해요 (그만 다니는 학생 등). 이미 지난 수업은 상태와 상관없이 그대로 남아요. 현재 취소 대상: <b>${scheduledCount}개</b></div>
-    <button class="btn danger" id="cancelRemainingBtn" type="button" ${scheduledCount===0?'disabled':''}>잔여 수업 전체 취소</button>
+    <div class="muted" style="font-weight:700; margin-bottom:6px">환불 / 잔여 수업 전체 취소 (E 처리)</div>
+    <div class="muted" style="margin-bottom:8px">고른 날짜부터 뒤에 있는 수업을 한 번에 모두 취소해요 (그만 다니는 학생 등). 그 전 수업은 상태와 상관없이 그대로 남고, 마지막 수업에 <b>E</b> 표시가 붙어요. 현재 취소 대상: <b id="cancelCnt">${scheduledCount}개</b></div>
+    <input type="date" id="cancelFrom" value="${today0}" style="border:1px solid var(--line); border-radius:8px; padding:8px 10px"> <span class="muted">부터</span>
+    <button class="btn danger" id="cancelRemainingBtn" type="button" ${scheduledCount===0?'disabled':''}>뒤 수업 전체 취소</button>
     <div class="divider"></div>
     <div class="muted" style="font-weight:700; margin-bottom:6px">🔄 전체 시간표 변경 (요일·시간을 통째로 바꾸기)</div>
     <div class="muted" style="margin-bottom:8px">학생이 요일·시간을 완전히 바꾸는 경우 이걸 쓰세요. 지정한 날짜부터 이후의 '예정' 회차를 전부 지우고, 새 요일·시간으로 다시 이어서 만들어요. 이미 지난 수업(완료/당취 포함)은 그대로 남아요.</div>
@@ -2470,7 +2485,7 @@ function openStudentEditModal(studentId){
       <div class="field"><label>추가 과목 (선택)</label>
         <select id="addWeeklySubject">
           <option value="">(과목 그대로)</option>
-          ${SUBJECT_CATEGORIES.flatMap(c=>c.items).map(it=>`<option value="${it.id}">${it.label}${(student.subjects||[]).includes(it.id)?' (이미 있음)':''}</option>`).join('')}
+          ${SUBJECT_CATEGORIES.flatMap(c=>c.items).map(it=>`<option value="${it.id}">${it.label}${mergedSubjects(student.subjects).includes(it.id)?' (이미 있음)':''}</option>`).join('')}
         </select>
       </div>
       <div class="field"><label>결제주기</label>
@@ -2509,13 +2524,15 @@ function openStudentEditModal(studentId){
 
   const cancelRemainingBtn = document.getElementById('cancelRemainingBtn');
   if(cancelRemainingBtn){
+    const cancelFrom = document.getElementById('cancelFrom');
+    cancelFrom.onchange = ()=>{ const n = data.sessions.filter(s=>s.studentId===studentId && cancelFrom.value && s.date>=cancelFrom.value).length; document.getElementById('cancelCnt').textContent = n+'개'; cancelRemainingBtn.disabled = !n; };
     cancelRemainingBtn.onclick = ()=>{
-      const today0 = todayStr();
+      const today0 = cancelFrom.value; if(!today0) return;
       const remaining = data.sessions.filter(s=>s.studentId===studentId && s.date >= today0);
       if(remaining.length===0){ toast('취소할, 아직 지나지 않은 수업이 없어요.'); return; }
       const datesPreview = remaining.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(s=>`${fmtDate(s.date)} ${s.time}`).join(', ');
-      openConfirmModal(`아직 지나지 않은 수업 <b>${remaining.length}개</b>(${datesPreview})를 모두 취소할까요? 이미 지난 수업은 그대로 남아요. 이 작업은 되돌릴 수 없어요.`, ()=>{
-        data.sessions = data.sessions.filter(s=> !(s.studentId===studentId && s.date >= today0));
+      openConfirmModal(`<b>${fmtDate(today0)}</b>부터 뒤에 있는 수업 <b>${remaining.length}개</b>를 모두 취소할까요?<br><br>${datesPreview}<br><br>그 전 수업은 그대로 남아요. 이 작업은 되돌릴 수 없어요.`, ()=>{
+        data.sessions = data.sessions.filter(s=> !(s.studentId===studentId && s.date >= today0)); student.endFrom = today0;
         renumberStudentRounds(studentId);
         saveData();
         backdrop.classList.remove('show');
@@ -2691,7 +2708,7 @@ function openStudentEditModal(studentId){
       });
       if(subjectId){
         if(!Array.isArray(student.subjects)) student.subjects = [];
-        if(!student.subjects.includes(subjectId)) student.subjects.push(subjectId);
+        if(!mergedSubjects(student.subjects).includes(subjectId)) student.subjects.push(subjectId);
       }
       if(cycleVal) student.paymentCycle = parseInt(cycleVal,10) === 8 ? 8 : 4;
       renumberStudentRounds(student.id);
@@ -2940,7 +2957,7 @@ function buildHolds(d, today){
   const holds = [];
   (d.students||[]).filter(st=>!st.deleted).forEach(st=>{
     const L = (by[st.id]||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); if(!L.length) return;
-    const last = L[L.length-1].date; if(last < today) return;
+    const last = L[L.length-1].date; if(last < today || (st.endFrom && last < st.endFrom)) return;
     const seen = {}; L.forEach(x=>{ const k=weekdayOf(x.date)+'|'+x.time+'|'+x.teacherId; (seen[k]=seen[k]||[]).push(x); });
     Object.values(seen).forEach(g=>{ const x=g[g.length-1]; if(g.length>=3 && x.date>=addDays(last,-13)) holds.push({ t:x.teacherId, dow:weekdayOf(x.date), time:x.time, dur:x.duration||50, after:x.date, student:st.name }); });
   });
@@ -3298,6 +3315,52 @@ async function pushBookingCard(card){
   }catch(e){ console.warn('알림 보내기 실패', e); }
 }
 
+// =================== 연습실 사용 (보컬실): 보컬 수업과 연습실 예약을 한눈에 ===================
+// 뮤지컬 = 보컬 (같은 수업)이라 네 과목 모두 보컬실을 쓰는 수업으로 봐요
+const ROOM_OPEN = 11, ROOM_CLOSE = 21, VOCAL_IDS = ['vocal_hobby','vocal_audition','musical_hobby','musical_audition'];
+const roomT = h=>{ const m=Math.round(h*60); return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`; };
+const roomNim = n=> /님$/.test(n) ? n : n+'님';
+const roomHit = (a,b)=> a.s < b.e-1e-6 && b.s < a.e-1e-6;
+// get(날짜) → [{ kind:'수업'|'예약', s, e, name, id }]
+function roomHtml(start, today, get, E, canEdit){
+  const pct=h=>Math.max(0,Math.min(100,(h-ROOM_OPEN)/(ROOM_CLOSE-ROOM_OPEN)*100));
+  const ticks=[11,13,15,17,19,21].map(h=>`<span style="left:${pct(h)}%">${h}시</span>`).join('');
+  return `<div class="rm-key"><span><i class="k1"></i>보컬수업</span><span><i class="k2"></i>연습실예약</span><span><i class="k3"></i>비어 있음</span></div>` + Array.from({length:7},(_,i)=>addDays(start,i)).map(d=>{ const p=parseYMD(d), L=get(d).sort((a,b)=>a.s-b.s), cl=closureOn(d);
+    const rows=L.map(x=>{ const bad=L.some(y=>y!==x && (x.kind==='예약'||y.kind==='예약') && roomHit(x,y)); return `<div class="rm-r ${x.kind==='예약'?'b':''}"><b>*${x.kind==='예약'?'연습실예약':'보컬수업'}</b> : ${roomT(x.s)}~${roomT(x.e)} (${E(roomNim(x.name))})${bad?' <u>시간이 겹쳐요</u>':''}${x.kind==='예약'&&canEdit&&d>=today?` <button type="button" data-rdel="${E(x.id)}">예약 취소</button>`:''}</div>`; }).join('');
+    return `<div class="rm-d ${d===today?'today':''} ${d<today?'past':''}"><div class="rm-h"><b>${p.m}/${p.d} (${DAYN[weekdayOf(d)]})</b>${d===today?'<span>오늘</span>':''}${canEdit&&d>=today&&!cl?`<button type="button" data-radd="${d}">+ 예약</button>`:''}</div>
+      ${cl?`<div class="rm-x">휴원 · ${E(cl.name)}</div>`:`<div class="rm-bar">${L.map(x=>`<i class="${x.kind==='예약'?'b':''}" style="left:${pct(x.s)}%;width:${Math.max(0,pct(x.e)-pct(x.s))}%"></i>`).join('')}</div><div class="rm-t">${ticks}</div>`}${rows||(cl?'':'<div class="rm-n">하루 종일 비어 있어요</div>')}</div>`; }).join('');
+}
+function roomFormHtml(date, names, E){
+  const opt=(a,b,v)=>{ let o=''; for(let h=a;h<=b+1e-6;h+=.5) o+=`<option value="${h}" ${h===v?'selected':''}>${roomT(h)}</option>`; return o; };
+  return `<h4>연습실 예약</h4><div class="rm-fm"><label>이름<input id="rmN" list="rmL" autocomplete="off" placeholder="학생 이름"></label><datalist id="rmL">${names.map(n=>`<option value="${E(n)}"></option>`).join('')}</datalist>
+    <label>날짜<input type="date" id="rmD" value="${date}"></label><div><label>시작<select id="rmS">${opt(ROOM_OPEN,ROOM_CLOSE-.5,ROOM_OPEN)}</select></label><label>끝<select id="rmE">${opt(ROOM_OPEN+.5,ROOM_CLOSE,ROOM_OPEN+1)}</select></label></div>
+    <div class="rm-day" id="rmV"></div><div class="rm-er" id="rmR"></div><p><button type="button" class="btn secondary" id="rmX">취소</button> <button type="button" class="btn" id="rmO">예약하기</button></p></div>`;
+}
+// 겹치면 이유를, 괜찮으면 ''
+function roomCheck(r, today, L){
+  if(!r.name) return '이름을 적어주세요.'; if(!r.date || r.date<today) return '오늘부터 뒤 날짜를 골라주세요.'; if(!(r.e>r.s)) return '끝나는 시간이 시작보다 늦어야 해요.';
+  const cl=closureOn(r.date); if(cl) return `학원 휴원일이에요 (${cl.name}).`;
+  const x=L.find(y=>roomHit(r,y)); return x ? `${roomT(x.s)}~${roomT(x.e)}에 ${x.kind==='예약'?'다른 연습실예약이':'보컬수업이'} 있어요 (${roomNim(x.name)}).` : '';
+}
+function bindRoomForm(today, get, E, close, save){
+  const g=id=>document.getElementById(id), read=()=>({ name:g('rmN').value.trim(), date:g('rmD').value, s:+g('rmS').value, e:+g('rmE').value });
+  const view=()=>{ const r=read(); if(!r.date) return; const L=get(r.date).sort((a,b)=>a.s-b.s); g('rmV').innerHTML = `<b>이날 사용 중인 시간</b><br>${L.length?L.map(x=>`${roomT(x.s)}~${roomT(x.e)} ${x.kind==='예약'?'연습실예약':'보컬수업'} (${E(roomNim(x.name))})`).join('<br>'):'없어요. 하루 종일 비어 있어요.'}`; g('rmR').textContent=''; };
+  { const d=g('rmD').value, L=d?get(d):[], n=new Date(); let h=d===today?Math.max(ROOM_OPEN,Math.ceil((n.getHours()+n.getMinutes()/60)*2)/2):ROOM_OPEN; while(h+1<=ROOM_CLOSE && L.some(x=>roomHit({s:h,e:h+1},x))) h+=.5; if(h+1<=ROOM_CLOSE){ g('rmS').value=h; g('rmE').value=h+1; } }
+  let len=1; g('rmS').onchange=()=>{ g('rmE').value=Math.min(ROOM_CLOSE,+g('rmS').value+len); view(); }; g('rmE').onchange=()=>{ len=Math.max(.5,+g('rmE').value-+g('rmS').value); view(); }; g('rmD').onchange=view; view();
+  g('rmX').onclick=close; g('rmO').onclick=async()=>{ const r=read(), why=roomCheck(r,today,get(r.date||today)); if(why){ g('rmR').textContent=why; return; } g('rmO').disabled=true; if(await save(r)) close(); else g('rmO').disabled=false; };
+}
+let roomStart = null;
+const roomList = d=> data.sessions.filter(s=>s.date===d && s.status!=='noshow' && s.status!=='delayed_moved').map(s=>({s,st:data.students.find(x=>x.id===s.studentId)})).filter(o=>o.st && (o.st.subjects||[]).some(x=>VOCAL_IDS.includes(x))).map(({s,st})=>({ kind:'수업', id:s.id, s:tH(s.time), e:tH(s.time)+(s.duration||50)/60, name:st.name }))
+  .concat((data.roomBookings||[]).filter(b=>b.date===d).map(b=>({ kind:'예약', id:b.id, s:b.s, e:b.e, name:b.name })));
+function renderRoom(root){
+  roomStart = roomStart||startOfWeek(todayStr());
+  root.innerHTML = `<div class="panel"><div class="rm-nav"><h3>연습실 사용 (보컬실)</h3><div class="week-nav"><button class="btn small secondary" data-rw="-7">◀ 지난주</button><button class="btn small secondary" data-rw="0">이번 주</button><button class="btn small secondary" data-rw="7">다음 주 ▶</button></div></div>${roomHtml(roomStart, todayStr(), roomList, escapeHtml, currentRole==='admin')}</div>`;
+  root.querySelectorAll('[data-rw]').forEach(b=> b.onclick=()=>{ const n=+b.dataset.rw; roomStart = n ? addDays(roomStart,n) : startOfWeek(todayStr()); render(); });
+  root.querySelectorAll('[data-radd]').forEach(b=> b.onclick=()=>{ bigModal(roomFormHtml(b.dataset.radd, data.students.filter(s=>!s.deleted).map(s=>s.name), escapeHtml)); bindRoomForm(todayStr(), roomList, escapeHtml, closeBig, async r=>{ data.roomBookings.push({ id:uid(), ...r, at:new Date().toISOString() }); saveData(); roomStart=startOfWeek(r.date); render(); toast(`${roomNim(r.name)} 연습실 예약을 넣었어요.`); return true; }); });
+  root.querySelectorAll('[data-rdel]').forEach(b=> b.onclick=()=>{ const x=data.roomBookings.find(y=>y.id===b.dataset.rdel); if(x) openConfirmActionModal(`${fmtDate(x.date)} ${roomT(x.s)}~${roomT(x.e)} <b>${escapeHtml(roomNim(x.name))}</b> 연습실 예약을 취소할까요?`, '예약 취소', ()=>{ data.roomBookings=data.roomBookings.filter(y=>y.id!==x.id); saveData(); render(); toast('연습실 예약을 취소했어요.'); }); });
+}
+// E 처리한 학생의 마지막 수업인지
+const isEndSession = s=>{ const st=data.students.find(x=>x.id===s.studentId); return !!(st && st.endFrom && s.date<st.endFrom) && !data.sessions.some(x=>x.studentId===s.studentId && x.status!=='delayed_moved' && (x.date+x.time)>(s.date+s.time)); };
 // ---------------- TEACHERS TAB ----------------
 function renderTeachers(root){
   let html = `
