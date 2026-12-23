@@ -382,6 +382,7 @@
   .si-m{background:#FFF7D6; border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;} .si-m b{display:block; font-size:13px; margin-bottom:3px;}
   .si dl{margin:0;} .si dt{font-size:13.5px; font-weight:800; color:var(--navy);} .si dd{margin:3px 0 0; padding:0 0 11px 22px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; border-bottom:1px solid var(--line); margin-bottom:11px;} .si dd:last-child{border-bottom:0; margin-bottom:0;}
   .bottom .btn{white-space:nowrap; padding-left:8px; padding-right:8px;} @media (max-width:430px){ .shell.admin .bottom .btn{font-size:12.5px;} }
+  .pickbar{background:#FFF7DC; border:1px solid #E5CC7A; border-radius:10px; padding:10px; margin:8px 0; font-size:13.5px;} .pk-b{display:grid; gap:6px; margin:8px 0 4px;} .pk-b button{border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:9px 11px; text-align:left; cursor:pointer; font:inherit; color:inherit;} .pk-b button.on{border-color:var(--navy); background:var(--navy); color:#fff;} .pk-b b{display:block;} .pk-b small{font-size:12.5px;} .chg-subj{display:inline-block; background:#E6EAF5; border-radius:6px; padding:2px 7px; font-size:12px; font-weight:800;}
   .rm-nav{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;} .rm-nav h3{margin:0 !important; font-size:17px !important;}
   .rm-key{display:flex; gap:14px; font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;} .rm-key i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px;} .rm-key .k1{background:#23315F;} .rm-key .k2{background:#E0A93B;} .rm-key .k3{background:#E7EAF3;}
   .rm-d{padding:13px 0; border-top:1px solid var(--line);} .rm-d.past{opacity:.45;} .rm-h{font-size:15px; margin-bottom:7px; display:flex; align-items:center; gap:7px;} .rm-h span{background:#23315F; color:#fff; border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px;} .rm-h button{margin-left:auto; border:1px solid var(--line); background:#fff; border-radius:999px; font:inherit; font-size:13px; font-weight:700; padding:6px 13px; cursor:pointer; color:#23315F;}
@@ -997,7 +998,7 @@ function chgCardHtml(c){
   const after = st==='applied' && c.chg.after ? `<div class="after-box"><div class="ah"><span>[이후 일정] <small class="muted">8회까지</small></span><button class="btn secondary tiny" data-copyafter="${c.id}">📋 카톡용 복사</button></div>${c.chg.after.length? c.chg.after.map(x=>esc(afterLine(x))).join('<br>') : '<span class="muted">남은 수업이 없어요</span>'}</div>`
     : st==='pending' ? `<div class="muted" style="font-size:12px; margin-top:4px">승인되면 [이후 일정]이 자동으로 적혀요.</div>` : '';
   const cxs = c.chg.cxSum ? `<div class="cx-sum" style="margin:4px 0">수강함 <b>${c.chg.cxSum.taken}회</b> · 남은 수업 <b>${c.chg.cxSum.left}회</b> 중 <b class="cx">${c.chg.cxSum.cancel}회 취소</b></div>` : '';
-  return `<div class="chgv">${badge}${cxs}<table class="chg-t">${rows}</table>${note}${after}${acts}</div>`;
+  return `<div class="chgv">${badge}${c.chg.subj?` <span class="chg-subj">${esc(c.chg.subj)}</span>`:''}${cxs}<table class="chg-t">${rows}</table>${note}${after}${acts}</div>`;
 }
 function bindCards(){
   document.querySelectorAll('[data-stu]').forEach(el=> el.onclick=()=>{ query=el.dataset.stu; section='all'; scope=isAdmin()?'all':'all'; render(); window.scrollTo(0,0); });
@@ -1156,7 +1157,13 @@ async function applyChg(card){
 function stuOptions(){
   const d = schedData||{}; const tb={}; (d.teachers||[]).forEach(t=>tb[t.id]=t.branch||'daegu');
   const today=TODAY, by={}; (d.sessions||[]).forEach(x=>{ if(x.date>=addDays(today,-120)) by[x.studentId]=x.teacherId; });
-  return (d.students||[]).filter(s=> !s.deleted && by[s.id] && tb[by[s.id]]===curBranch()).map(s=>`<option value="${esc(s.name)}">${esc(PEOPLE[by[s.id]]||'')}</option>`).join('');
+  return (d.students||[]).filter(s=> !s.deleted && by[s.id] && tb[by[s.id]]===curBranch()).filter((s,i,a)=> a.findIndex(x=>x.name===s.name)===i).map(s=>`<option value="${esc(s.name)}">${esc([...new Set(sameName(s.name).filter(x=>by[x.id]).map(x=>PEOPLE[by[x.id]]))].join(', '))}</option>`).join('');
+}
+// 같은 이름으로 두 번 이상 등록된 학생들 (연기 / 뮤지컬 따로 등록 등)
+const sameName = name=> ((schedData||{}).students||[]).filter(s=>!s.deleted && s.name===String(name||'').trim().replace(/님$/,''));
+function pickHtml(list, sel, kind){
+  return `<div class="pickbar" data-nm="${esc(list[0].name)}"><b>${esc(list[0].name)}님은 ${list.length}개로 등록돼 있어요. 어느 수업인가요?</b><div class="pk-b">${list.map(s=>{ const L=(schedData.sessions||[]).filter(x=>x.studentId===s.id && x.status!=='delayed_moved').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)), n=L.find(x=>x.date>=TODAY)||L[L.length-1];
+    return `<button type="button" data-pick="${s.id}" class="${sel===s.id?'on':''}"><b>${esc(stuCourse(s)||'과목 없음')}</b><small>${esc(PEOPLE[(n||{}).teacherId||s.teacherId]||'')}${n?` · ${n.date>=TODAY?'다음':'마지막'} ${fmtSD(n.date)} ${hourKo(tH(n.time))} · ${rlab(s,n.round)}`:' · 수업 없음'}</small></button>`; }).join('')}</div>${kind==='chg'?'<small class="muted">두 수업을 모두 바꾸려면 한 수업씩 따로 올려주세요.</small>':''}</div>`;
 }
 function studentIdByName(name){
   const d = schedData||{}; const list=(d.students||[]).filter(s=>!s.deleted && s.name===String(name||'').trim());
@@ -1542,6 +1549,7 @@ function openComposer(edit, source){
   const payVals = ()=>{ const m=rv('fMethod'), nc=document.getElementById('fNoCopy'); return { student:val('fStudent'), date:val('fDate'), kind:rv('fKind'), amountNum:amtWon(), course:val('fCourse'), method:m, receipt:['이체','현금','분할'].includes(m)?rv('fRcP'):null, split:m==='분할'?val('fSplit'):null, discount:document.getElementById('fDisc').checked, amountType:rv('fAmtType'), depAmt:rv('fDepAmt')==='5만원'?50000:0, depPay:rv('fDepAmt')!=='없음'?rv('fDepPay'):'', depRet:rv('fDepAmt')!=='없음' && document.getElementById('fDepRet').checked, noCopy:nc?nc.checked:!!(c&&c.noCopy), note:val('fNote') }; };
   // ===== 일정변경 → 스케줄 바로 반영 (선생님은 운영팀 승인 후)
   const chgSel = {};   // 세션id → { on, act:'move'|'delay'|'cancel', date, h, t }
+  let chgPick = null, payPick = PREFILL && PREFILL.studentId || null;
   let chgStu = null; const chgAdds = [];   // 회차 추가: { date, h, hRaw, t }
   // ===== 연장: 다니던 요일·시간 그대로 숫자만큼 이어 붙이기 (주 2회 학생은 두 요일 모두)
   let extN = 52, cxFrom = TODAY;
@@ -1586,13 +1594,21 @@ function openComposer(edit, source){
     if(ps){ chgPkg.start=ps.value; chgPkg.h=parseT(ph.value); chgPkg.hRaw=ph.value; chgPkg.t=pt.value; chgPkg.n=parseInt(pn.value,10)||0; }
   }
   function drawChg(){
+    drawChg0();
+    const box = document.getElementById('chgBox'); if(!box || rv('fTag')==='안내') return;
+    const L = sameName(val('fStudent')); if(L.length<2) return;
+    box.insertAdjacentHTML('afterbegin', pickHtml(L, chgPick, 'chg'));
+    box.querySelectorAll('[data-pick]').forEach(b=> b.onclick=()=>{ if(chgPick===b.dataset.pick) return; chgPick=b.dataset.pick; drawChg(); });
+  }
+  function drawChg0(){
     const box = document.getElementById('chgBox'); if(!box) return;
     const tag = rv('fTag'); const name = (val('fStudent')||'').trim().replace(/님$/,'');
     if(tag==='안내'){ box.innerHTML=''; return; }
     const d = schedData||{}; const cands = (d.students||[]).filter(x=>!x.deleted && x.name===name);
     if(!name){ box.innerHTML = `<div class="chg"><div class="muted">학생을 고르면 그 학생의 회차가 나와요. 회차를 체크하면 스케줄에 바로 반영돼요${isAdmin()?'':' (운영팀 승인 후)'}.</div></div>`; return; }
     if(!cands.length){ box.innerHTML = `<div class="chg"><div class="muted">스케줄 매니저에서 '${esc(name)}' 학생을 찾지 못했어요. 목록에서 골라주세요. (글만 올리는 건 그대로 돼요)</div></div>`; chgStu=null; return; }
-    const stu = cands.length===1 ? cands[0] : cands.find(x=> chgSessions(x.id).some(y=>ALL_TEACHERS[y.teacherId] && ALL_TEACHERS[y.teacherId].branch===curBranch())) || cands[0];
+    const stu = cands.length===1 ? cands[0] : cands.find(x=>x.id===chgPick);
+    if(!stu){ chgStu=null; box.innerHTML=''; return; }
     if(!chgStu || chgStu.id!==stu.id){ chgStu = stu; Object.keys(chgSel).forEach(k=>delete chgSel[k]); chgAdds.length = 0; chgMode = null; chgPkg.start=''; }
     if(tag==='연장'){
       const all = chgSessions(stu.id, true), L = all[all.length-1];
@@ -1681,7 +1697,7 @@ function openComposer(edit, source){
     };
   }
   function bindChg(){
-    const fs=document.getElementById('fStudent'); if(fs){ fs.onchange=()=>{ if(chgStu && chgStu.name===fs.value.trim().replace(/님$/,'')) return; drawChg(); }; fs.oninput=()=>{ if((schedData&&schedData.students||[]).some(x=>x.name===fs.value.trim())) drawChg(); }; }
+    const fs=document.getElementById('fStudent'); if(fs){ fs.onchange=()=>{ const nm=fs.value.trim().replace(/님$/,''), pb=document.querySelector('#chgBox .pickbar'); if((chgStu && chgStu.name===nm) || (pb && pb.dataset.nm===nm)) return; drawChg(); }; fs.oninput=()=>{ if((schedData&&schedData.students||[]).some(x=>x.name===fs.value.trim())) drawChg(); }; }
     sh.querySelectorAll('[name=fTag]').forEach(r=> r.addEventListener('change', drawChg));
     drawChg();
   }
@@ -1717,7 +1733,11 @@ function openComposer(edit, source){
     if(am){ am.oninput=syncAmt; sh.querySelectorAll('[name=fDepAmt],[name=fDepPay],#fDepRet').forEach(r=> r.onchange=syncAmt); syncAmt(); }
     document.getElementById('fCancel').onclick=()=>{ if(type==='book' && !c){ grab(); saveDraft(); } bd.classList.remove('show'); };
     if(type==='info' && !c) bindChg();
-    if(type==='pay' && !c){ const fs=document.getElementById('fStudent'); fs.onchange=()=>{ const m=((schedData||{}).students||[]).filter(x=>!x.deleted && x.name===fs.value.trim()); if(m.length!==1) return; document.getElementById('fCourse').value=stuCourse(m[0]); sh.querySelectorAll('.fT').forEach(b=> b.checked = b.value===m[0].teacherId); }; }
+    if(type==='pay' && !c){ const fs=document.getElementById('fStudent'), fill = m=>{ document.getElementById('fCourse').value=stuCourse(m); sh.querySelectorAll('.fT').forEach(b=> b.checked = b.value===m.teacherId); };
+      const bar = ()=>{ let el=document.getElementById('payPick'); const L=sameName(fs.value); if(L.length<2){ if(el) el.remove(); return L; } if(!L.some(x=>x.id===payPick)) payPick=null;
+        if(!el){ el=document.createElement('div'); el.id='payPick'; (fs.closest('.two')||fs.parentElement).insertAdjacentElement('afterend', el); }
+        el.innerHTML=pickHtml(L,payPick,'pay'); el.querySelectorAll('[data-pick]').forEach(b=> b.onclick=()=>{ if(payPick!==b.dataset.pick && PREFILL) PREFILL.sessId=null; payPick=b.dataset.pick; fill(L.find(x=>x.id===payPick)); bar(); }); return L; };
+      fs.onchange=()=>{ const pb=document.querySelector('#payPick .pickbar'); if(pb && pb.dataset.nm===fs.value.trim().replace(/님$/,'')) return; const L=bar(); if(L.length===1) fill(L[0]); }; fs.oninput=bar; bar(); }
     const dn=document.getElementById('draftNew'); if(dn) dn.onclick=()=>{ clearDraft(); bd.classList.remove('show'); openComposer(null, source); };
     document.getElementById('fSave').onclick=save;
     if(type==='book' && (!c || editingBook)) bindBook();
@@ -1771,6 +1791,7 @@ function openComposer(edit, source){
       Object.assign(base, payVals());
     } else {
       readChg();
+      if(rv('fTag')!=='안내' && !chgStu && sameName(val('fStudent')).length>1) return toast('같은 이름으로 등록된 수업이 여러 개예요. 어느 수업인지 먼저 골라주세요.');
       const items = chgStu ? chgSessions(chgStu.id, rv('fTag')==='취소').filter(x=>(chgSel[x.id]||{}).on).map(x=>{ const o=chgSel[x.id]; const act=o.act||(rv('fTag')==='취소'?'cancel':'move');
         return { sessId:x.id, act, dur:x.duration||50, from:{ date:x.date, h:tH(x.time), t:x.teacherId, r:x.round, tr:x.totalRounds, l:rlab(chgStu, x.round, x.totalRounds) }, to: act==='move' ? { date:o.date||x.date, h:o.h, t:o.t||x.teacherId } : null }; }) : [];
       let pkgN = 0, extInfo = null;
@@ -1803,15 +1824,16 @@ function openComposer(edit, source){
       if(!val('fText') && !items.length) return toast('내용을 입력해주세요.');
       Object.assign(base,{ tag:rv('fTag'), text: val('fText') || (items.length ? '' : autoText) });
       if(items.length){
-        base.student = chgStu.name; base.studentId = chgStu.id;
+        base.student = chgStu.name; base.studentId = chgStu.id; const twin = sameName(chgStu.name).length>1 ? stuCourse(chgStu) : '';
         if(!base.teachers.length) base.teachers = [...new Set(items.flatMap(it=>[it.from&&it.from.t, it.to&&it.to.t]).filter(Boolean))];
-        base.chg = { items, status: isAdmin() ? 'applying' : 'pending' }; if(extInfo) base.chg.ext = extInfo;
+        base.chg = { items, status: isAdmin() ? 'applying' : 'pending' }; if(twin) base.chg.subj = twin; if(extInfo) base.chg.ext = extInfo;
         { const cs = items.filter(i=>i.act==='cancel'), f = cs.map(i=>i.from.date).sort()[0], ids = new Set(cs.map(i=>i.sessId)); if(cs.length>1 && chgSessions(chgStu.id,true).every(x=>x.date<f || ids.has(x.id))) base.chg.endFrom = f; }
         if(rv('fTag')==='취소'){ const all=chgSessions(chgStu.id,true); base.chg.cxSum = { taken: all.filter(x=>x.date<TODAY).length, left: all.filter(x=>x.date>=TODAY).length, cancel: items.filter(i=>i.act==='cancel').length }; } if(pkgN){ base.chg.pkgN = pkgN; const lb=(chgStu.subjects||[]).map(id=>SUBJECT_BY_ID[id]?SUBJECT_BY_ID[id].label:'').filter(Boolean).join('·'); base.chg.pkgName = `${lb?lb+' ':''}${pkgN}회 과정`; }
       }
     }
+    if(type==='pay' && sameName(base.student).length>1 && !sameName(base.student).some(x=>x.id===payPick)) return toast('같은 이름으로 등록된 수업이 여러 개예요. 어느 수업 결제인지 먼저 골라주세요.');
     if(type==='pay' && PREFILL && PREFILL.sessId){ base.sessId = PREFILL.sessId; }
-    if(type==='pay'){ const sid = studentIdByName(base.student); if(sid) base.studentId = sid; }
+    if(type==='pay'){ const sid = studentIdByName(base.student) || (sameName(base.student).length>1 ? payPick : null); if(sid) base.studentId = sid; }
     if(type==='pay') PREFILL = null;
     cards.push(base); addEvent(viewer,'post',base); bd.classList.remove('show'); notifyCard(base,'new');
     if(type==='pay' && base.amountType!=='예약금') markPaidInSched(base);

@@ -2108,7 +2108,8 @@ function renderStudents(root){
     </div>
   `;
 
-  let html = registrationPanelHtml + `
+  const movePanelHtml = currentRole!=='admin' ? '' : `<div class="panel"><div class="row" style="justify-content:space-between; align-items:center"><h3 style="margin:0">아르떼 연기·뮤지컬 학생 가져오기</h3><button class="btn" id="moveBtn" type="button">🎬 아르떼에서 가져오기</button></div></div>`;
+  let html = movePanelHtml + registrationPanelHtml + `
     <div class="panel">
       <div class="row" style="justify-content:space-between; align-items:center; flex-wrap:wrap">
         <h3 style="margin:0">학생 목록 ${currentRole!=='admin' ? '· ' + teacherName(currentRole) + ' 강사만 보기' : ''}</h3>
@@ -2120,6 +2121,7 @@ function renderStudents(root){
     </div>
   `;
   root.innerHTML = html;
+  const moveBtn = document.getElementById('moveBtn'); if(moveBtn) moveBtn.onclick = ()=> openMove(moveBtn);
   const studentSearchInput = document.getElementById('studentSearch');
   if(studentSearchInput){
     studentSearchInput.oninput = (e)=>{ studentSearchQuery = e.target.value; updateStudentListResults(); };
@@ -3604,7 +3606,7 @@ function renderTeachers(root){
 // ---------------- 아르떼에 있던 연기·뮤지컬 학생 한 번에 옮기기 (한 번만) ----------------
 // 아르떼 스케줄('academy-data-v1')은 읽기만 해요. 거기 기록은 지우거나 바꾸지 않아요.
 // 옮긴 학생·수업은 번호(id)가 정해져 있어서, 두 사람이 동시에 눌러도 두 번 들어가지 않아요.
-const MOVE_FROM = 'academy-data-v1', MOVE_TEACHERS = ['이지원'], MOVE_ACT = ['acting_audition','acting_hobby','musical_audition','musical_hobby'];
+const MOVE_FROM = 'academy-data-v1', MOVE_PILOT = 'academy-data-pilot-v1', MOVE_TEACHERS = ['이지원'], MOVE_ACT = ['acting_audition','acting_hobby','musical_audition','musical_hobby'];
 let moveAsked = false;
 const mvNm = n=> String(n||'').replace(/\s+/g,'');
 function movePlan(A){
@@ -3618,8 +3620,14 @@ function movePlan(A){
     const names = new Set([...(L.length?[]:[at[s.teacherId]]), ...L.map(x=>at[x.teacherId])]);
     if([...names].some(n=> !mine[n])){ others.push(`${s.name} (${[...names].map(n=>n||'강사 없음').join(', ')})`); return; }
     const same = data.students.filter(x=> mvNm(x.name)===mvNm(s.name)), alive = same.filter(x=>!x.deleted);
-    if(alive.some(x=> MOVE_TEACHERS.includes(mvNm(teacherName(x.teacherId))) || data.sessions.some(y=> y.studentId===x.id && MOVE_TEACHERS.includes(mvNm(teacherName(y.teacherId)))))){ have.push(s.name); return; }
+    const inAble = alive.filter(x=> MOVE_TEACHERS.includes(mvNm(teacherName(x.teacherId))) || data.sessions.some(y=> y.studentId===x.id && MOVE_TEACHERS.includes(mvNm(teacherName(y.teacherId)))));
+    if(inAble.length){   // 같은 이름이 이미 있어도, 연기·뮤지컬을 따로 등록한 학생이면 시간이 달라요 → 확인하게 보여줘요
+      const ids=new Set(inAble.map(x=>x.id)), key=x=>x.date+x.time, ab=new Set(data.sessions.filter(y=>ids.has(y.studentId)).map(key)), f=live.filter(x=>x.date>=today);
+      if(!f.length || f.some(x=>ab.has(key(x)))){ have.push(s.name); return; }
+      rows.push({ s, L, live, next:f[0], left:f.length, cyc:s.paymentCycle===8?8:4, old:false, on:false, warn:[`에이블에 같은 이름이 있는데(${subjectLabelsFull(inAble[0])}) 수업 시간이 달라요. 따로 듣는 수업이 맞으면 체크해 주세요`] }); return;
+    }
     const next = live.find(x=>x.date>=today), left = live.filter(x=>x.date>=today).length, cyc = s.paymentCycle===8?8:4, warn = [];
+    if(s._pilot) warn.push('아르떼 시범판에만 있는 학생이에요. 연습으로 넣은 게 아니면 체크해 주세요');
     if((s.subjects||[]).some(k=>!MOVE_ACT.includes(k))) warn.push('스피치·면접 과목도 선택돼 있어요');
     if(alive.length) warn.push(`에이블에 이름이 같은 다른 학생이 있어요 (${teacherName(alive[0].teacherId)} 선생님)`);
     else if(same.length) warn.push('에이블에서 전에 삭제한 학생과 이름이 같아요');
@@ -3630,9 +3638,14 @@ function movePlan(A){
   return { rows, have, others, mine, at };
 }
 const mvClash = (P,r,dur)=> r.live.filter(x=>x.date>=todayStr() && x.status!=='noshow').filter(x=> data.sessions.some(y=> y.teacherId===P.mine[P.at[x.teacherId]] && y.date===x.date && y.status!=='delayed_moved' && y.status!=='noshow' && ov(tH(y.time),y.duration||50,tH(x.time),dur)));
+// 기존 스케줄 매니저 + 시범판(업무톡에서 등록한 학생)을 같이 봐요. 같은 학생은 기존 쪽 일정이 기준이에요.
 async function readMoveSource(){
-  const { data:row, error } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', MOVE_FROM).maybeSingle();
-  if(error || !row || !row.value) throw (error || new Error('no arte row')); return row.value;
+  const get = async id=>{ const { data:row, error } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', id).maybeSingle(); if(error) throw error; return row && row.value; };
+  const [A, P] = await Promise.all([get(MOVE_FROM), get(MOVE_PILOT)]); if(!A) throw new Error('no arte row');
+  if(!P) return A;
+  const ids = new Set((A.students||[]).map(s=>s.id)), isA = s=> (s.subjects||[]).some(k=>MOVE_ACT.includes(k)), nm = new Set((A.students||[]).filter(isA).map(s=>mvNm(s.name)));
+  const add = (P.students||[]).filter(s=> !s.deleted && isA(s) && !ids.has(s.id) && !nm.has(mvNm(s.name))), as = new Set(add.map(s=>s.id)), ts = new Set((A.teachers||[]).map(t=>t.id));
+  return { ...A, teachers:[...(A.teachers||[]), ...(P.teachers||[]).filter(t=>!ts.has(t.id))], students:[...(A.students||[]), ...add.map(s=>({ ...s, _pilot:true }))], sessions:[...(A.sessions||[]), ...(P.sessions||[]).filter(x=>as.has(x.studentId))] };
 }
 async function askMove(){
   if(moveAsked || currentRole!=='admin' || !appUnlocked || !adminAuthenticated || loadFailed) return; moveAsked = true;
@@ -3640,6 +3653,17 @@ async function askMove(){
   const P = movePlan(A); if(!P.rows.some(r=>!r.old)) return;
   const wait = ()=>{ const m=document.getElementById('modalBackdrop'), b=document.getElementById('bigBd'); if((m&&m.classList.contains('show')) || (b&&b.classList.contains('show'))) return setTimeout(wait,1500); showMove(P); }; wait();
 }
+// 학생 관리의 버튼: 언제든 다시 열 수 있고, 옮길 학생이 없으면 이유를 보여줘요
+async function openMove(btn){
+  btn.disabled = true; let A;
+  try{ await fetchData(); A = await readMoveSource(); }catch(e){ console.error(e); toast('아르떼 학생을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.'); btn.disabled=false; return; }
+  btn.disabled = false; const P = movePlan(A); if(P.rows.length) return showMove(P);
+  const all = (A.students||[]).filter(s=>!s.deleted && (s.subjects||[]).some(k=>MOVE_ACT.includes(k))), done = all.filter(s=>data.students.some(x=>x.id==='arte-'+s.id)), li = (t,a)=> a.length?`<div style="margin-top:8px"><b>${t}</b><br>${a.map(escapeHtml).join(', ')}</div>`:'';
+  bigModal(`<h4 style="margin:0 0 6px">지금 옮길 학생이 없어요</h4><div style="line-height:1.6">${all.length ? `아르떼에서 연기·뮤지컬 과목으로 등록된 학생 ${all.length}명을 확인했어요.` : '아르떼에 과목이 연기·뮤지컬로 선택된 학생이 한 명도 없어요. 아르떼 학생 관리에서 과목이 체크돼 있는지 확인해 주세요.'}</div>
+    ${li('이미 옮긴 학생',done.map(s=>s.name))}${li('이미 에이블에 있는 학생',P.have)}${li('강사가 이지원 선생님이 아닌 학생',P.others)}${Object.keys(P.mine).length?'':'<div style="margin-top:8px"><b>에이블 강사 관리에 이지원 선생님이 없어요.</b></div>'}
+    <div class="row" style="justify-content:flex-end; margin-top:14px"><button class="btn" id="mvX">닫기</button></div>`).querySelector('#mvX').onclick=closeBig;
+}
+
 function showMove(P){
   const cyc = (r,x)=> `${((x.round-1)%r.cyc)+1}/${r.cyc}`, opts = [50,80,90];
   const bd = bigModal(`<h4 style="margin:0 0 6px">아르떼의 연기·뮤지컬 학생을 에이블로 옮길까요?</h4>
