@@ -2,21 +2,22 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABLE Management</title>
 <style>
   :root{
-    --bg: #F7F3EE;
+    --bg: #F1F3F8;
     --panel: #FFFFFF;
-    --ink: #2A1F1F;
-    --ink-soft: #7A6F6F;
-    --line: #E8DED8;
-    --navy: #6E1E2E;
-    --navy-soft: #8C3A4A;
-    --accent: #C9A227;
-    --blue: #3B6FA6;
-    --green: #4C8A63;
-    --amber: #C08A2E;
-    --red: #B94A3D;
+    --ink: #1C2436;
+    --ink-soft: #646D82;
+    --line: #DDE2EC;
+    --navy: #23315F;
+    --navy-soft: #161F40;
+    --accent: #D9775A;
+    --blue: #3F6A78;
+    --green: #40785E;
+    --amber: #9A6700;
+    --red: #C93A3A;
     --radius: 10px;
   }
   *{box-sizing:border-box;}
@@ -68,7 +69,7 @@
   .field{ display:flex; flex-direction:column; gap:4px; margin-bottom:10px; }
   .field label{ font-size:12px; color:var(--ink-soft); font-weight:600; }
   .field input, .field select{
-    border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#FCFCFB;
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#FBFBFD;
     font-weight:500; color:var(--ink); min-width: 140px;
   }
   .field.grow{ flex:1; min-width:200px; }
@@ -76,7 +77,7 @@
     border:none; border-radius:8px; padding:9px 16px; font-weight:700; cursor:pointer;
     background: var(--navy); color:#fff;
   }
-  .btn.secondary{ background:#EFEDE7; color:var(--navy); }
+  .btn.secondary{ background:#E7EAF3; color:var(--navy); }
   .btn.warn{ background: var(--amber); color:#fff; }
   .btn.danger{ background: var(--red); color:#fff; }
   .btn.small{ padding:5px 10px; font-size:12px; border-radius:6px; }
@@ -85,17 +86,17 @@
   table{ width:100%; border-collapse: collapse; }
   th, td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle;}
   th{ color:var(--ink-soft); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
-  tr:hover td{ background: #FAFAF8; }
+  tr:hover td{ background: #F6F7FB; }
 
   .badge{
     display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700;
   }
-  .badge.scheduled{ background:#EDEDED; color:#1A1A1A; }
+  .badge.scheduled{ background:#E9EEF6; color:#1C2436; }
   .badge.completed{ background:#E9F3EC; color:var(--green); }
   .badge.delayed{ background:#FBF0DD; color:var(--amber); }
   .badge.noshow{ background:#FBEAE7; color:var(--red); }
-  .badge.moved{ background:#F1EFEA; color:var(--ink-soft); }
-  .badge.blocked{ background:#E9F0F9; color:var(--blue); }
+  .badge.moved{ background:#ECEFF5; color:var(--ink-soft); }
+  .badge.blocked{ background:#E6EEF0; color:var(--blue); }
 
   .day-group{ margin-bottom: 14px; }
   .day-title{
@@ -104,7 +105,7 @@
   }
   .empty{ color:var(--ink-soft); font-size:13px; padding: 20px 6px; text-align:center; }
   .progress-wrap{ display:flex; align-items:center; gap:8px; }
-  .progress-bar{ width:70px; height:6px; background:#EEECE6; border-radius:99px; overflow:hidden; }
+  .progress-bar{ width:70px; height:6px; background:#E7EAF3; border-radius:99px; overflow:hidden; }
   .progress-bar > div{ height:100%; background: var(--accent); }
   .warning-box{
     background:#FBEAE7; border:1px solid #EAC4BC; color:var(--red);
@@ -137,12 +138,12 @@
   table.timetable th{ text-align:center; }
   .tt-cell{
     border-radius:6px; padding:3px 5px; font-size:10px; font-weight:600; cursor:pointer;
-    background:#EDEDED; color:#1A1A1A; line-height:1.3;
+    background:#E9EEF6; color:#1C2436; line-height:1.3;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .tt-cell.completed{ background:#E9F3EC; color:var(--green); }
   .tt-cell.noshow{ background:#FBEAE7; color:var(--red); text-decoration: line-through; font-style:italic; }
-  .tt-cell.blocked{ background:#E9F0F9; color:var(--blue); font-style:italic; cursor:default; }
+  .tt-cell.blocked{ background:#E6EEF0; color:var(--blue); font-style:italic; cursor:default; }
   .pay-tag{ color: var(--red); font-weight:800; }
   .new-tag{ color: var(--green); font-weight:800; }
   .noshow-tag{ color: var(--red); font-weight:800; }
@@ -161,7 +162,7 @@
   .tt-cell.notice-pending{ color: var(--blue); font-weight:800; }
   .tt-cell.has-note{ text-decoration: underline; text-decoration-color: var(--navy); text-decoration-thickness: 2px; }
   .tt-cell.continuation{
-    background:#F1EFEA; color:var(--ink-soft); font-style:italic;
+    background:#ECEFF5; color:var(--ink-soft); font-style:italic;
   }
   .tt-cell.empty-slot{
     background: transparent; border: 1px dashed var(--line); color: var(--ink-soft);
@@ -189,10 +190,10 @@
   .cal-daylabel{ text-align:center; font-size:11px; font-weight:700; color:var(--ink-soft); padding:2px 0; }
   .cal-cell{
     border:1px solid var(--line); border-radius:8px; min-height:96px; padding:6px;
-    background:#FCFCFB; display:flex; flex-direction:column; gap:3px; overflow:hidden;
+    background:#FBFBFD; display:flex; flex-direction:column; gap:3px; overflow:hidden;
   }
   .cal-cell.empty-cell{ background:transparent; border:none; }
-  .cal-cell.today{ border-color: var(--navy); background:#F1F4F9; }
+  .cal-cell.today{ border-color: var(--navy); background:#EBEEF6; }
   .cal-daynum{ font-size:11px; font-weight:700; color:var(--ink-soft); }
   .cal-daynum.holiday{ color: var(--red); }
   .cal-daynum.sunday{ color: var(--red); opacity:0.75; }
@@ -201,13 +202,88 @@
     border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-weight:700; color:var(--navy); background:#fff;
   }
   .custom-date-row{
-    display:flex; align-items:center; gap:8px; margin-bottom:6px; background:#FCFCFB;
+    display:flex; align-items:center; gap:8px; margin-bottom:6px; background:#FBFBFD;
     border:1px solid var(--line); border-radius:8px; padding:6px 8px;
   }
   .save-status{ font-size:12px; font-weight:700; color:var(--ink-soft); white-space:nowrap; }
   .save-status.ok{ color: var(--green); }
   .save-status.saving{ color: var(--amber); }
   .save-status.error{ color: var(--red); cursor:pointer; text-decoration:underline; }
+  .rg{border:1px solid var(--line,#DDE2EC); border-radius:10px; margin-bottom:8px; background:#fff;}
+  .rg.cur{border-color:#23315F; box-shadow:0 0 0 1px #23315F inset;}
+  .rg summary{cursor:pointer; padding:10px 12px; list-style:revert; font-size:14px;}
+  .rg-t{width:100%; border-collapse:collapse; font-size:13px;}
+  .rg-t td{padding:7px 8px; border-top:1px solid #E7EAF3; vertical-align:middle;}
+  .rg-t tr.editing td{background:#FFF7D6;}
+  .nw, .rg-t .badge{white-space:nowrap;}
+  .rg-t .btn.small{padding:4px 9px;}
+  .edit-note{background:#FFF7D6; border:1px solid #EBCB8B; border-radius:8px; padding:9px 12px; margin-bottom:12px; font-size:13px;}
+  .closure-panel{margin-bottom:14px;}
+  .cl-list{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;}
+  .cl-chip{background:#FDECEC; border:1px solid #F2C4C4; color:#8A1F1F; border-radius:999px; padding:4px 6px 4px 12px; font-size:13px;}
+  .cl-x{border:0; background:transparent; color:#8A1F1F; cursor:pointer; font-size:12px; padding:0 4px;}
+  .cl-add{gap:6px; align-items:center; flex-wrap:wrap;} .cl-add input{padding:6px 8px; border:1px solid var(--line,#ddd); border-radius:8px;}
+  .cl-t{color:#166534; font-weight:700;}
+  .cl-tsel{font-size:13px; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center;}
+  .hr-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:4px 10px;}
+  .hr-row{display:flex; gap:10px;} .hr-row .half{color:#6B7280;}
+  .me-av{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px;}
+  .me-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;} .me-head b{font-size:16px;} .me-head .muted{font-size:12px; margin-top:2px;}
+  .me-cols{display:grid; grid-template-columns:1fr 1fr; gap:12px; align-items:start;}
+  .me-col h4{margin:0 0 8px; font-size:14px; padding-bottom:6px; border-bottom:2px solid var(--navy,#23315F);} .me-col h4 small{font-weight:400; color:#888; font-size:11px; margin-left:4px;}
+  .fx{display:flex; gap:8px; padding:7px 0; border-bottom:1px dashed #DDE2EC;}
+  .dw{flex:none; width:26px; height:26px; border-radius:7px; background:#23315F; color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center;} .dw.we{background:#B91C1C;}
+  .fx-b{min-width:0;} .fx-h{font-weight:700; font-size:14px; line-height:1.35;} .fx-s{font-size:12px; color:#6B7280;} .fx-x{font-size:12px; color:#B91C1C; font-weight:700;}
+  .od{display:flex; gap:8px; padding:6px 0; border-bottom:1px dashed #eee; font-size:13.5px; align-items:baseline;}
+  .od-d{flex:none; width:58px; font-weight:800;} .od-d i{font-style:normal; font-weight:600; color:#6B7280;} .od-d i.we{color:#B91C1C;}
+  .od-h{min-width:0; word-break:keep-all;} .fx-h, .me-head .muted{word-break:keep-all;} .od-sep{height:6px; border-bottom:2px solid #DDE2EC; margin-bottom:2px;}
+  .me-none{color:#999; font-size:13px; padding:6px 0;}
+  @media (max-width:420px){ .me-av{padding:10px;} .me-cols{gap:8px;} .fx-h{font-size:13px;} .od{font-size:12.5px;} .od-d{width:50px;} .dw{width:22px; height:22px; font-size:12px;} }
+  .ov-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; margin-bottom:8px;}
+  .ov-card{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px;}
+  .ov-card.sel{border-color:var(--navy); box-shadow:0 0 0 1px var(--navy);}
+  .ov-head{display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;}
+  .ov-head b{font-size:16px; color:var(--navy);}
+  .ov-sec{font-size:11.5px; font-weight:800; color:var(--ink-soft); margin:8px 0 2px;}
+  .ov-line{font-size:13px; padding:3px 0; border-bottom:1px dashed var(--line); line-height:1.5;}
+  .ov-line .exc{color:var(--red); font-weight:700;}
+  .ov-none{font-size:12.5px; color:var(--ink-soft);}
+  .setup-title{font-size:15px; color:var(--navy); margin:18px 0 10px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;} @media (max-width:860px){ .grid2{grid-template-columns:1fr;} }
+  .setup-tabs{display:flex; gap:4px; background:#E7EAF3; padding:3px; border-radius:9px; margin-bottom:12px;}
+  .setup-tabs button{flex:1; border:none; background:transparent; padding:8px; border-radius:7px; font-family:inherit; font-weight:700; color:var(--ink-soft); cursor:pointer;}
+  .setup-tabs button.active{background:#fff; color:var(--navy);}
+  .chk{display:flex; align-items:center; gap:4px; font-size:12.5px; font-weight:500; cursor:pointer; white-space:nowrap;}
+  .chk input, .field .chk input{min-width:0 !important; width:auto !important; padding:0 !important; margin:0;}
+
+  .rbd{position:fixed; inset:0; background:rgba(20,20,20,.45); display:none; align-items:flex-start; justify-content:center; z-index:60; padding:20px 10px; overflow:auto;}
+  .rbd.show{display:flex;}
+  .rsheet{background:#fff; border-radius:12px; padding:18px; width:100%; max-width:560px;}
+  .rsheet h4{margin:0 0 12px; color:var(--navy); font-size:16px;}
+  .rsheet .field input:not([type=checkbox]),.rsheet .field select,.rsheet .field textarea{width:100%; min-width:0; font-family:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:8px 10px;}
+  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .rrows{border:1px solid var(--line); border-radius:10px; padding:8px; background:#FAFAF7; margin-bottom:10px;}
+  .rrow{display:grid; grid-template-columns:48px 1fr 1.3fr 1fr 24px; gap:6px; align-items:center; margin:4px 0;}
+  .rrow select,.rrow input{border:1px solid var(--line); border-radius:7px; padding:6px; font-family:inherit; font-size:13px; min-width:0; width:100%;}
+  .rrow .rn{font-size:12px; font-weight:800; color:var(--ink-soft);}
+  @media (max-width:520px){ .rrow{grid-template-columns:1fr 1fr;} .rrow .rn{grid-column:1/-1;} }
+
+  body{color-scheme:light;} .app{max-width:1180px; padding-top:0;}
+  header.top{background:#23315F; color:#fff; margin:0 -16px 0; padding:18px 20px 14px; border-radius:0;} .brand .mark{color:#fff; font-size:26px; font-weight:900; letter-spacing:.01em;} .brand .sub{color:#B9C2DB;}
+  header.top .btn.secondary{background:rgba(255,255,255,.16); color:#fff;} header.top .save-status{color:#fff !important;}
+  nav.tabs{width:auto; margin:0 -16px 18px; background:#161F40; border:0; border-radius:0 0 20px 20px; padding:0 14px; overflow-x:auto;} nav.tabs button{color:#A9B4D2; border-radius:0; padding:13px 16px; white-space:nowrap; border-bottom:3px solid transparent;} nav.tabs button.active{background:transparent; color:#fff; border-bottom-color:#fff;}
+  header.top,nav.tabs{border-radius:0 !important; box-shadow:0 0 0 100vmax currentColor; clip-path:inset(0 -100vmax);} header.top{box-shadow:0 0 0 100vmax #23315F;} nav.tabs{box-shadow:0 0 0 100vmax #161F40;} body{overflow-x:clip;}
+  @media (max-width:640px){ .cal-cell .closed-tag{display:block; font-size:9px; padding:1px 3px;} }
+  .tt-cell.notice-pending{color:#1F63E0; background:#E1ECFF;} .notice-tag{color:#1F63E0;}
+  .snote{background:#FFF7D6; border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere;} .snote b{display:block; font-size:13px; margin-bottom:3px;}
+  .sdl{margin:0;} .sdl dt{font-size:13.5px; font-weight:800; color:var(--navy);} .sdl dd{margin:3px 0 11px; padding:0 0 11px 22px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; border-bottom:1px solid var(--line);} .sdl dd:last-child{border-bottom:0; margin-bottom:0;}
+  .field input[type=checkbox],.field input[type=radio]{min-width:0; width:auto; padding:0;}
+  .panel,.ov-card,.me-av{border:0; border-radius:18px; box-shadow:0 2px 10px rgba(24,34,72,.10);} .btn{border-radius:999px;} .btn.small{border-radius:999px;}
+  .durs{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:0 0 12px;} .durs button{border:0; background:#fff; border-radius:999px; padding:8px 16px; font-weight:700; cursor:pointer; color:var(--ink);} .durs button.on{background:var(--navy); color:#fff;}
+  .closed-tag{font-size:10px; font-weight:800; color:#fff; background:#C93A3A; border-radius:5px; padding:2px 5px;}
+  .rbd{position:fixed; inset:0; background:rgba(12,30,66,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:16px;} .rbd.show{display:flex;} .rsheet{background:#fff; border-radius:18px; padding:20px; width:100%; max-width:440px;}
+  .field .hr-grid label,.field .chk{color:var(--ink);}
+  @media (max-width:640px){ .cal-grid{gap:3px; grid-template-columns:repeat(7,minmax(0,1fr));} .cal-cell{padding:3px;} .tt-cell{white-space:normal; padding:2px 3px;} .app{padding-left:10px; padding-right:10px;} header.top,nav.tabs{margin-left:-10px; margin-right:-10px;} .panel{padding:14px 10px;} table:not(.rg-t){display:block; overflow-x:auto;} .rg-t td{padding:6px 4px;} }
 </style>
 </head>
 <body>
@@ -226,7 +302,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const STORAGE_KEY = 'able-management-v1';
 let data = null; // { teachers:[], students:[], sessions:[] }
-let currentTab = 'schedule';
+let currentTab = location.hash==='#avail' ? 'avail' : 'schedule';
 let currentRole = 'admin'; // 'admin' or teacherId
 let currentWeekStart = null; // set after helpers defined
 
@@ -277,7 +353,7 @@ let baseData = null;           // 서버에 마지막으로 확인된 내용 (�
 let saveRetryTimer = null;
 let saveFailCount = 0;
 
-function emptyData(){ return { teachers: [], students: [], sessions: [], blocks: [] }; }
+function emptyData(){ return { teachers: [], students: [], sessions: [], blocks: [], workRules: [], closures: [] }; }
 function cloneJSON(x){ return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
 function jsonEq(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
 
@@ -288,7 +364,7 @@ function sameInstant(a, b){
   return !isNaN(ta) && ta === tb;
 }
 
-const MERGE_COLLECTIONS = ['teachers','students','sessions','blocks'];
+const MERGE_COLLECTIONS = ['teachers','students','sessions','blocks','workRules','closures'];
 
 // 한 항목(학생 1명, 수업 1개 등)을 칸(필드) 단위로 병합해요. 내가 바꾼 칸은 내 값,
 // 내가 안 건드린 칸은 서버(다른 사람) 값으로. 객체는 그대로 두고 안의 값만 바꿔서,
@@ -365,6 +441,7 @@ async function fetchData(){
   if(error) throw error;
   const serverValue = (row && row.value) ? row.value : emptyData();
   if(!serverValue.blocks) serverValue.blocks = []; // backward compatibility for data saved before this feature
+  if(!Array.isArray(serverValue.closures)) serverValue.closures = DEFAULT_CLOSURES.map(c=>({...c}));
   MERGE_COLLECTIONS.forEach(c=>{ if(!Array.isArray(serverValue[c])) serverValue[c] = []; });
   if(data && baseData && !loadFailed){
     mergeServerIntoLocal(serverValue);
@@ -809,6 +886,19 @@ function holidayLabel(dateStr){
   return HOLIDAYS_2026[dateStr] || null;
 }
 
+const DEFAULT_CLOSURES = [
+  { id:'cl-2027-seol', name:'설', startDate:'2027-02-06', endDate:'2027-02-09' },
+  { id:'cl-2027-chuseok', name:'추석', startDate:'2027-09-14', endDate:'2027-09-16' },
+];
+// teacherId를 주면: 그 강사가 그날 '특정 날짜만' 근무시간을 넣었으면 휴원이어도 수업 가능으로 봐요.
+function closureOn(dateStr, teacherId){
+  if(typeof data==='undefined' || !data) return null;
+  if(teacherId && (data.workRules||[]).some(r=> r.teacherId===teacherId && r.mode==='day' && r.date===dateStr)) return null;
+  return (data.closures||[]).find(c=> dateStr>=c.startDate && dateStr<=c.endDate && !(teacherId && (c.teachers||[]).includes(teacherId))) || null;
+}
+
+// 매주 반복 날짜: 휴원일은 건너뛰고 그만큼 뒤로 이어서 횟수를 맞춰요
+function weeklyDates(teacherId, start, count){ const out=[]; let d=start, g=0; while(out.length<count && g<count+60){ g++; if(!closureOn(d, teacherId)) out.push(d); d=addDays(d,7); } return out; }
 currentWeekStart = startOfWeek(todayStr());
 let currentMonth = todayStr().slice(0,7); // 'YYYY-MM'
 let timetableTeacherId = null;
@@ -824,6 +914,8 @@ const SUBJECT_CATEGORIES = [
     { id:'mind_acting', label:'마인드액팅', abbr:'마인드' },
     { id:'musical_hobby', label:'뮤지컬취미', abbr:'뮤취' },
     { id:'musical_audition', label:'뮤지컬오디션', abbr:'뮤오' },
+    { id:'vocal_hobby', label:'보컬취미', abbr:'보취' },
+    { id:'vocal_audition', label:'보컬오디션', abbr:'보오' },
     { id:'dance', label:'무용', abbr:'무용' },
   ]},
 ];
@@ -916,6 +1008,7 @@ function findConflict(teacherId, date, time, duration, excludeSessionId){
 // Every place that schedules or moves a session should go through this, so
 // teacher breaks/unavailable times are blocked exactly like double-booking is.
 function checkAvailability(teacherId, date, time, duration, excludeSessionId){
+  const cl = closureOn(date, teacherId); if(cl) return { type:'closure', closure: cl };
   const sessionConflict = findConflict(teacherId, date, time, duration, excludeSessionId);
   if(sessionConflict) return { type:'session', session: sessionConflict };
   const endTime = addMinutesToTime(time, duration || 60);
@@ -928,6 +1021,7 @@ function checkAvailability(teacherId, date, time, duration, excludeSessionId){
   return null;
 }
 function availabilityMessage(conflict, teacherId, date, time){
+  if(conflict.type==='closure') return `학원 전체 휴원일이에요. (${fmtDate(date)} · ${conflict.closure.name})`;
   if(conflict.type==='session'){
     const s = conflict.session;
     const sEnd = addMinutesToTime(s.time, s.duration || 60);
@@ -1105,7 +1199,8 @@ function render(){
   // Teachers (any role other than admin) only ever get the Timetable tab —
   // 스케줄/학생 관리/강사 관리 are admin-only screens and should never be
   // reachable via a teacher's personal link or the role switcher.
-  if(currentRole !== 'admin' && currentTab !== 'timetable'){
+  _ix.sig = null;
+  if(currentRole !== 'admin' && currentTab !== 'timetable' && !(currentTab==='avail' && !noAvail(currentRole))){
     currentTab = 'timetable';
   }
   const app = document.getElementById('app');
@@ -1113,13 +1208,14 @@ function render(){
   app.innerHTML = `
     <header class="top">
       <div class="brand">
-        <span class="mark">ABLE Management</span>
-        <span class="sub">연기·뮤지컬 학원 스케줄</span>
+        <span class="mark">ABLE</span>
+        <span class="sub">스케줄 매니저</span>
       </div>
       <div class="row" style="align-items:center; gap:8px">
         <span class="save-status" id="saveStatus"></span>
         <button class="btn small secondary" id="refreshDataBtn" title="다른 사람이 저장한 최신 내용 불러오기">🔄 새로고침</button>
         ${isAdmin ? `<button class="btn small secondary" id="backupDataBtn" title="지금 저장된 전체 데이터를 파일로 내려받기 (아무것도 바뀌지 않아요)">💾 백업</button>` : ''}
+        ${isAdmin ? `<a class="btn small secondary" style="text-decoration:none" href="able-talk.html">💬 업무톡</a>` : ``}
         <div class="role-select">
           <label>보기 권한</label>
           ${renderRoleSelect()}
@@ -1129,6 +1225,7 @@ function render(){
     <nav class="tabs">
       ${isAdmin ? `<button data-tab="schedule" class="${currentTab==='schedule'?'active':''}">스케줄</button>` : ''}
       <button data-tab="timetable" class="${currentTab==='timetable'?'active':''}">시간표</button>
+      ${isAdmin || !noAvail(currentRole) ? `<button data-tab="avail" class="${currentTab==='avail'?'active':''}">가능시간</button>` : ''}
       ${isAdmin ? `<button data-tab="students" class="${currentTab==='students'?'active':''}">학생 관리</button>` : ''}
       ${isAdmin ? `<button data-tab="teachers" class="${currentTab==='teachers'?'active':''}">강사 관리</button>` : ''}
     </nav>
@@ -1168,6 +1265,7 @@ function render(){
   const content = document.getElementById('tabContent');
   if(currentTab==='schedule') content.innerHTML = '', renderSchedule(content);
   if(currentTab==='timetable') content.innerHTML = '', renderTimetable(content);
+  if(currentTab==='avail') content.innerHTML = '', renderAvail(content);
   if(currentTab==='students') content.innerHTML = '', renderStudents(content);
   if(currentTab==='teachers') content.innerHTML = '', renderTeachers(content);
 }
@@ -1402,6 +1500,7 @@ function updateScheduleResults(){
 const FULL_SLOT_DISPLAY_HOURS = [11,12,13,14,15,16,17,18,19,20,21];
 const FULL_SLOT_TEACHER_NAMES = ['김세은','이소정'];
 function isFullSlotDisplayDay(teacherId, dateStr){
+  if(teacherHasRules(teacherId)) return !closureOn(dateStr, teacherId) && !!workRangeOn(teacherId, dateStr);
   const teacher = data.teachers.find(t=>t.id===teacherId);
   if(!teacher || !FULL_SLOT_TEACHER_NAMES.includes(teacher.name)) return false;
   const dow = weekdayOf(dateStr);
@@ -1516,7 +1615,7 @@ function renderTimetable(root){
             if(!continuationByHour.has(h)) continuationByHour.set(h, item);
           });
         });
-        const fillerSlots = FULL_SLOT_DISPLAY_HOURS
+        const fillerSlots = (teacherHasRules(timetableTeacherId) ? workRangeOn(timetableTeacherId, dateStr).hours.filter(h=>h%1===0) : FULL_SLOT_DISPLAY_HOURS)
           .filter(h=>!actualStartHours.has(h))
           .map(h=>{
             const owner = continuationByHour.get(h);
@@ -1528,7 +1627,7 @@ function renderTimetable(root){
         combined = [...combined, ...fillerSlots].sort((a,b)=>a.time.localeCompare(b.time));
       }
       html += `<div class="cal-cell ${isToday?'today':''}">
-        <div class="cal-daynum ${dayLabelClass}" ${holiday?`title="${holiday}"`:''}>${dayNum} (${dayNames[dow]})${holiday?` <span class="holiday-tag">${holiday}</span>`:''}</div>
+        <div class="cal-daynum ${dayLabelClass}" ${holiday?`title="${holiday}"`:''}>${dayNum} (${dayNames[dow]})${holiday?` <span class="holiday-tag">${holiday}</span>`:''}${closureOn(dateStr,timetableTeacherId)?` <span class="closed-tag">휴원 · ${escapeHtml(closureOn(dateStr,timetableTeacherId).name)}</span>`:''}</div>
         ${combined.map(item=>{
           if(item.type==='empty'){
             return `<div class="tt-cell empty-slot">${item.time} 가능</div>`;
@@ -1578,6 +1677,13 @@ function renderTimetable(root){
   });
 }
 
+function studentDetailSummaryHtml(student){
+  if(!student) return '<div class="muted">학생 정보를 찾을 수 없어요.</div>';
+  const d = student.detail || {}, g = {male:'남',female:'여'}[student.gender];
+  const rows = [ ['과목', subjectLabelsFull(student)], ['성별', g], ...STUDENT_DETAIL_FIELDS.map(f=>[f.label, String(d[f.key]||'').trim()]) ].filter(x=>x[1] && x[1]!=='-');
+  const empty = !STUDENT_DETAIL_FIELDS.some(f=>String(d[f.key]||'').trim());
+  return '<dl class="sdl">'+rows.map(([k,v])=>`<dt>📍 ${k}</dt><dd>${escapeHtml(v)}</dd>`).join('')+'</dl>' + (empty ? '<div class="muted">아직 입력된 상세정보가 없어요.</div>' : '');
+}
 function openSessionQuickView(id){
   const s = data.sessions.find(x=>x.id===id);
   if(!s) return;
@@ -1588,7 +1694,7 @@ function openSessionQuickView(id){
   const backdrop = document.getElementById('modalBackdrop');
   const body = document.getElementById('modalBody');
   const noteHtml = (s.notes && s.notes.trim())
-    ? `<div class="muted" style="font-weight:700; margin-bottom:4px">📝 이 날짜 메모</div><div style="white-space:pre-wrap; margin-bottom:10px">${escapeHtml(s.notes)}</div><div class="divider"></div>`
+    ? `<div class="snote"><b>📝 이 날짜 메모</b>${escapeHtml(s.notes)}</div>`
     : '';
   body.innerHTML = `
     <h4>${studentName(s.studentId)} · ${pc.pos}/${pc.cycle}${pc.due ? (isNew ? ' <span class="new-tag">신규</span>' : ' <span class="pay-tag">결제!</span>') : ''}${s.status==='noshow' ? ' <span class="noshow-tag">당취</span>' : ''}</h4>
@@ -1597,12 +1703,15 @@ function openSessionQuickView(id){
     <div class="actions-cell">${actionButtonsHTML(s)}</div>
     <div class="divider"></div>
     ${noteHtml}
+    <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:8px"><b>학생 정보</b>${currentRole==='admin' && student ? '<button class="btn small secondary" id="qvDetail" type="button">✏️ 상세정보 작성/수정</button>' : ''}</div>
+    ${studentDetailSummaryHtml(student)}
     <div class="row" style="justify-content:flex-end; margin-top:14px">
       <button class="btn secondary" id="mCancel">닫기</button>
     </div>
   `;
   backdrop.classList.add('show');
   document.getElementById('mCancel').onclick = ()=> backdrop.classList.remove('show');
+  const qd = document.getElementById('qvDetail'); if(qd) qd.onclick = ()=> openStudentDetailModal(s.studentId);
   body.querySelectorAll('[data-action]').forEach(btn=>{
     btn.onclick = ()=>{
       backdrop.classList.remove('show');
@@ -2442,7 +2551,7 @@ function openStudentEditModal(studentId){
     const toRemove = data.sessions.filter(s=> s.studentId===studentId && s.status==='scheduled' && s.date >= newStart);
     const weeksToMake = Math.max(toRemove.length, ROLLING_WEEKS);
     const plannedDates = [];
-    for(let i=0;i<weeksToMake;i++){ plannedDates.push(addDays(newStart, i*7)); }
+    plannedDates.push(...weeklyDates(newTeacherId, newStart, weeksToMake));
 
     const conflicts = [];
     const removeIds = new Set(toRemove.map(s=>s.id));
@@ -2496,8 +2605,8 @@ function openStudentEditModal(studentId){
 
     const planned = []; // { date, time, teacherId, duration }
     patterns.forEach(p=>{
-      for(let i=1;i<=weeks;i++){
-        planned.push({ date: addDays(p.lastDate, i*7), time: p.time, teacherId: p.teacherId, duration: p.duration });
+      for(const dt of weeklyDates(p.teacherId, addDays(p.lastDate, 7), weeks)){
+        planned.push({ date: dt, time: p.time, teacherId: p.teacherId, duration: p.duration });
       }
     });
 
@@ -2546,7 +2655,7 @@ function openStudentEditModal(studentId){
       return;
     }
     const planned = [];
-    for(let i=0;i<weeks;i++) planned.push(addDays(startDate, i*7));
+    planned.push(...weeklyDates(newTeacherId, startDate, weeks));
     const newEnd = addMinutesToTime(newTime, newDuration);
     const conflicts = [];
     planned.forEach((d, idx)=>{
@@ -2670,10 +2779,11 @@ function detectWeeklyPattern(sessions){
 
 function generateWeeklySessions(studentId, teacherId, startDate, time, duration, startRound, weeksCount){
   const sessions = [];
-  for(let i=0;i<weeksCount;i++){
+  const dates = weeklyDates(teacherId, startDate, weeksCount);
+  for(let i=0;i<dates.length;i++){
     sessions.push({
       id: uid(), studentId, teacherId,
-      date: addDays(startDate, i*7), time, duration,
+      date: dates[i], time, duration,
       round: startRound+i, status: 'scheduled'
     });
   }
@@ -2725,7 +2835,7 @@ function onRegisterStudent(){
       if(!slot.date || !slot.time){ warnBox.textContent='시작일과 시간을 모두 입력해주세요.'; warnBox.style.display='block'; return; }
     }
     slots.forEach(slot=>{
-      for(let i=0;i<weeksCount;i++){ intended.push({ date: addDays(slot.date, i*7), time: slot.time }); }
+      weeklyDates(teacherId, slot.date, weeksCount).forEach(d=> intended.push({ date: d, time: slot.time }));
     });
     slotsSummary = slots.map(slot=>`${fmtDate(slot.date)} ${slot.time}부터 매주 (${duration}분)`).join('<br>');
   }
@@ -2790,7 +2900,402 @@ function onRegisterStudent(){
     saveData();
     render();
     toast(`${name} 학생 등록 완료! ${weeksCount}회차가 생성됐어요.`);
+    waitForSaves().then(()=> postBookingCard(student, newSessions));
   });
+}
+
+// ---------------- 가능시간 · 근무시간 · 휴원일 ----------------
+const DAYN = ['일','월','화','수','목','금','토'];
+const HORIZON_WEEKS = 26, FIXED_MIN_WEEKS = 10, FIXED_TAIL_WEEKS = 6, ONEOFF_DAYS = 56;   // 반년 앞까지 보고, 끝까지 이어지면 6주만 돼도 고정으로
+const hh2 = h=> String(Math.floor(h)).padStart(2,'0')+(h%1?':30':':00');
+const tH = t=>{ const [a,b]=String(t).split(':').map(Number); return a+(b||0)/60; };
+const hLabel = h=> `${Math.floor(h)}시${h%1?' 30분':''}`;
+const hourKo = h=>{ const f=Math.floor(h), m=h%1?' 30분':''; return f<12 ? `오전 ${f}시${m}` : (f===12 ? `오후 12시${m}` : `오후 ${f-12}시${m}`); };
+function hoursKo(list){ let out=[], last=null; list.forEach(h=>{ const f=Math.floor(h), am=f<12, n=f<=12?f:f-12, m=h%1?' 30분':''; if(am!==last){ out.push(`${am?'오전':'오후'} ${n}시${m}`); last=am; } else out.push(`${n}시${m}`); }); return out.join(' '); }
+const fmtMD = d=>{ const p=parseYMD(d); return `${p.m}월 ${p.d}일`; };
+const activeTeachers = ()=> data.teachers.filter(t=>!noAvail(t.id));
+const teacherHasRules = t=> (data.workRules||[]).some(r=>r.teacherId===t);
+
+// 그날 근무(수업 가능) 시각 목록. 특정 날짜 설정 > 휴무·기간 > 매주 순서로 봐요.
+function workRangeOn(t, date){
+  const dow = weekdayOf(date), mine = (data.workRules||[]).filter(r=>r.teacherId===t);
+  const span = r=> Array.from({length:Math.max(0,Math.ceil(r.endH-r.startH))},(_,i)=>r.startH+i);
+  const dy = mine.filter(r=>r.mode==='day' && r.date===date);
+  if(dy.length) return { hours:[...new Set(dy.flatMap(r=>r.hours||[]))].sort((x,y)=>x-y), ranges:[] };
+  const sp = mine.filter(r=>(r.mode==='range'||r.mode==='off') && date>=r.startDate && date<=r.endDate);
+  if(sp.length){ const r=sp[sp.length-1]; return r.mode==='off'?null:{ hours:span(r), ranges:[[r.startH,r.endH]] }; }
+  const wk = mine.filter(r=>r.mode==='weekly' && r.weekdays.includes(dow) && date>=r.startDate && (!r.endDate||date<=r.endDate));
+  if(!wk.length) return null; const r=wk[wk.length-1]; return { hours:span(r), ranges:[[r.startH,r.endH]] };
+}
+// 근무시간 안인지: 매주 11~21시면 19시 30분 시작(20시 20분 끝)도 안으로 봐요
+const inWork = (r,h)=> !!r && ((r.ranges||[]).length ? r.ranges.some(([a,b])=> h>=a && h+avDur/60<=b+1e-6) : r.hours.includes(h) && (avDur<=60 || r.hours.includes(h+1)));
+let _ix = { sig:null, booked:null, holds:null }, avDur = 50;
+const NO_AVAIL = ['이지원'];   // 가능시간을 아르떼에서 보는 선생님
+const noAvail = id=>{ const t=data.teachers.find(x=>x.id===id); return !!t && NO_AVAIL.includes(t.name); };
+const ov = (a,ad,b,bd)=> a < b+bd/60-1e-6 && b < a+ad/60-1e-6;
+const availKo=(t,d,h)=>hoursKo(h), isDualT=()=>false, repDate=(t,g)=>g.start;
+// 계속 다니는 학생의 자리: 매주 다니던 요일·시간은 만들어 둔 회차가 끝난 뒤에도 '가능'으로 안 올려요 (그만두면 자동으로 풀려요)
+function buildHolds(d, today){
+  const by = {}; (d.sessions||[]).forEach(s=>{ if(s.status!=='delayed_moved') (by[s.studentId]=by[s.studentId]||[]).push(s); });
+  const holds = [];
+  (d.students||[]).filter(st=>!st.deleted).forEach(st=>{
+    const L = (by[st.id]||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); if(!L.length) return;
+    const last = L[L.length-1].date; if(last < today) return;
+    const seen = {}; L.forEach(x=>{ const k=weekdayOf(x.date)+'|'+x.time+'|'+x.teacherId; (seen[k]=seen[k]||[]).push(x); });
+    Object.values(seen).forEach(g=>{ const x=g[g.length-1]; if(g.length>=3 && x.date>=addDays(last,-13)) holds.push({ t:x.teacherId, dow:weekdayOf(x.date), time:x.time, dur:x.duration||50, after:x.date, student:st.name }); });
+  });
+  return holds;
+}
+
+function ix(){
+  if(_ix.sig) return _ix;
+  const booked = new Map();
+  data.sessions.forEach(s=>{ if(s.status==='delayed_moved') return; const k=s.teacherId+'|'+s.date; (booked.get(k)||booked.set(k,[]).get(k)).push({ h:tH(s.time), dur:s.duration||50 }); });
+  _ix = { sig:1, booked, holds: buildHolds(data, todayStr()) }; return _ix;
+}
+const holdHit = (t,date,h)=> ix().holds.find(x=> x.t===t && x.dow===weekdayOf(date) && date>x.after && ov(tH(x.time),x.dur,h,avDur)) || null;
+function hourBooked(t, date, h){
+  const l = ix().booked.get(t+'|'+date); return !!l && l.some(x=> ov(x.h,x.dur,h,avDur));
+}
+function hourBlocked(t, date, h){
+  return blocksForTeacherOnDate(t, date).find(b=> b.startTime===b.endTime ? (tH(b.startTime)>=h && tH(b.startTime)<h+avDur/60) : ov(h,avDur,tH(b.startTime),(tH(b.endTime)-tH(b.startTime))*60));
+}
+function slotStatus(t, date, h){
+  if(date < todayStr()) return 'past';
+  if(closureOn(date, t)) return 'closed';
+  const r = workRangeOn(t, date);
+  if(!inWork(r,h)) return 'out';
+  if(hourBooked(t,date,h)) return 'booked';
+  if(hourBlocked(t,date,h)) return 'blocked';
+  if(holdHit(t,date,h)) return 'hold';
+  return 'open';
+}
+function computeAvailability(t){
+  const ws = startOfWeek(todayStr()), fixed=[], covered=new Set();
+  for(let dow=0; dow<7; dow++){
+    const off = dow===0?6:dow-1;
+    for(let h=8; h<=22; h+=0.5){
+      const dates=[], open=[], shut=[];
+      // 시작 시각은 그 선생님 근무 설정 그대로: 보통 정시, 30분 시작으로 설정했으면 18:30·19:30…
+      for(let w=0; w<HORIZON_WEEKS; w++){ const d=addDays(ws,w*7+off); dates.push(d); const st=slotStatus(t,d,h), wr=st==='open'?workRangeOn(t,d):null; open.push(st==='open' && !!wr && wr.hours.includes(h)); shut.push(st==='closed'); }
+      let w=0;
+      while(w<HORIZON_WEEKS){
+        if(!open[w]){ w++; continue; }
+        let start=w,last=w,cnt=1,exc=[],k=w+1;
+        // 휴원 주(설·추석 등)는 몇 주든 끊지 않고 '제외'로, 그 밖에 막힌 주는 한 주까지만 '제외'로
+        while(k<HORIZON_WEEKS){ if(open[k]){cnt++;last=k;k++;} else if(shut[k]){exc.push(k);k++;} else if(k+1<HORIZON_WEEKS&&(open[k+1]||shut[k+1])){exc.push(k);k++;} else break; }
+        exc = exc.filter(i=>i<last);
+        if(cnt>=FIXED_MIN_WEEKS || (last>=HORIZON_WEEKS-1 && cnt>=FIXED_TAIL_WEEKS)){ fixed.push({dow,h,start:dates[start],last:dates[last],ongoing:last>=HORIZON_WEEKS-1,exc:exc.map(i=>dates[i])}); for(let i=start;i<=last;i++) covered.add(dates[i]+'|'+h); }
+        w=last+1;
+      }
+    }
+  }
+  const g={};
+  fixed.forEach(f=>{ const key=[f.dow,f.start,f.ongoing?'':f.last,f.exc.join(',')].join('|'); (g[key]=g[key]||{...f,t,hours:[]}).hours.push(f.h); });
+  const fixedLines = Object.values(g).sort((a,b)=> a.start.localeCompare(b.start) || ((a.dow+6)%7)-((b.dow+6)%7) || a.hours[0]-b.hours[0]);
+  const oneOff={};
+  for(let i=0;i<ONEOFF_DAYS;i++){ const d=addDays(todayStr(),i), r=workRangeOn(t,d); if(!r) continue; for(const h of r.hours) if(slotStatus(t,d,h)==='open'&&!covered.has(d+'|'+h)) (oneOff[d]=oneOff[d]||[]).push(h); }
+  return { fixedLines, oneOff, covered };
+}
+const excTxt = list=> list.map(d=>{ const p=parseYMD(d), c=closureOn(d); return `${p.m}/${p.d}${c?' '+c.name:''}`; }).join(', ');
+const fixedText = g=> `${fmtMD(g.start)}부터 매주 ${DAYN[g.dow]} ${g.t?availKo(g.t,repDate(g.t,g),g.hours):hoursKo(g.hours)}` + (g.ongoing?'':` (~${fmtMD(g.last)})`) + (g.exc.length?` (${excTxt(g.exc)} 제외)`:'');
+const fixedHtml = g=> `<b>${fmtMD(g.start)}부터</b> 매주 ${DAYN[g.dow]} ${g.t?availKo(g.t,repDate(g.t,g),g.hours):hoursKo(g.hours)}` + (g.ongoing?'':` <span class="muted">(~${fmtMD(g.last)})</span>`) + (g.exc.length?` <span class="exc">(${escapeHtml(excTxt(g.exc))} 제외)</span>`:'');
+
+// 공용 큰 창
+function bigModal(html){
+  let bd=document.getElementById('bigBd');
+  if(!bd){ bd=document.createElement('div'); bd.id='bigBd'; bd.className='rbd'; document.body.appendChild(bd); }
+  bd.innerHTML = `<div class="rsheet">${html}</div>`; bd.classList.add('show');
+  return bd;
+}
+const closeBig = ()=>{ const bd=document.getElementById('bigBd'); if(bd) bd.classList.remove('show'); };
+
+// ---------------- 가능시간 탭 ----------------
+let availTeacher = null, setupTab = 'work', editItem = null, openGroups = null;
+// 날짜 짧게 (올해가 아니면 연도도)
+const fdY = d=> d ? (d.slice(0,4)===todayStr().slice(0,4) ? fmtDateShort(d) : `'${d.slice(2,4)}.${fmtDateShort(d)}`) : '';
+const ruleDateTxt = r=> r.mode==='weekly' ? `${r.weekdays.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DAYN[d]).join('·')} · ${fdY(r.startDate)}부터${r.endDate?' ~'+fdY(r.endDate):''}` : r.mode==='day' ? fdY(r.date) : (r.startDate===r.endDate?fdY(r.startDate):`${fdY(r.startDate)}~${fdY(r.endDate)}`);
+const ruleTimeTxt = r=> r.mode==='off' ? '-' : r.mode==='day' ? (r.hours||[]).map(hh2).join(' · ') : `${r.startH%1?hh2(r.startH)+' 시작':r.startH+'시'}~${r.endH%1?hh2(r.endH):r.endH+'시'}`;
+const blockDateTxt = b=> b.mode==='weekly' ? `매주 ${b.weekdays.slice().sort((a,c)=>((a+6)%7)-((c+6)%7)).map(d=>DAYN[d]).join('·')}` : (b.startDate===b.endDate?fdY(b.startDate):`${fdY(b.startDate)}~${fdY(b.endDate)}`);
+function renderAvail(root){
+  const isAdmin = currentRole==='admin';
+  const bindDur = ()=> root.querySelectorAll('[data-dur]').forEach(b=> b.onclick=()=>{ avDur=+b.dataset.dur; render(); });
+  const inBranch = ()=> true;
+  const list = isAdmin ? activeTeachers().filter(inBranch) : data.teachers.filter(t=>t.id===currentRole);
+  if(isAdmin && (!availTeacher || !list.find(t=>t.id===availTeacher))) availTeacher = list[0] ? list[0].id : null;
+  if(!isAdmin) availTeacher = currentRole;
+
+  let html = '';
+  const durs = `<div class="durs"><b>수업 길이</b>${[50,80,90].map(d=>`<button data-dur="${d}" class="${avDur===d?'on':''}">${d}분</button>`).join('')}<span class="muted">이 길이가 통째로 들어갈 수 있는 시작 시간만 보여요</span></div>`;
+  if(isAdmin){
+    const cl = (data.closures||[]).slice().sort((a,b)=>a.startDate.localeCompare(b.startDate));
+    const fut = cl.filter(c=>c.endDate>=todayStr()), past = cl.length-fut.length;
+    html += `<div class="panel closure-panel"><div class="row" style="justify-content:space-between; align-items:center"><h3 style="margin:0">🏫 학원 전체 휴원일 <span class="muted" style="font-weight:400; font-size:12px">에이블만 적용돼요 (아르떼는 따로) · 이 날은 시간표·가능시간·등록에서 모두 빠져요</span></h3></div>
+      <div class="cl-list">${fut.map(c=>`<span class="cl-chip"><b>${escapeHtml(c.name)}</b> ${fdY(c.startDate)}${c.endDate!==c.startDate?' ~ '+fdY(c.endDate):''} <button class="cl-x" data-edcl="${c.id}" title="수정">✏️</button><button class="cl-x" data-delcl="${c.id}" title="삭제">✕</button></span>`).join('') || '<span class="muted">등록된 휴원일이 없어요.</span>'}${past?` <span class="muted">(지난 휴원일 ${past}개 숨김)</span>`:''}</div>
+      <div class="row cl-add"><input id="clName" placeholder="이름 (예: 여름방학)" style="width:150px"><input type="date" id="clS" value="${todayStr()}"><span>~</span><input type="date" id="clE" value="${todayStr()}"><button class="btn small" id="clAdd">휴원일 추가</button></div>
+      <div class="muted" style="font-size:12.5px">휴원 기간에 수업하는 선생님이 생기면, 그 선생님 근무시간에서 <b>'특정 날짜만'</b>으로 그날 시간을 넣어주세요. 그날은 그 선생님만 수업 가능으로 바뀌어요.</div></div>`;
+  }
+  // ★ 강사 본인 화면: 왼쪽 고정 / 오른쪽 하루가능, 한눈에
+  if(!isAdmin){
+    const t = list[0];
+    if(!t){ root.innerHTML='<div class="empty">강사 정보를 찾지 못했어요.</div>'; return; }
+    const a = computeAvailability(t.id), od = Object.keys(a.oneOff).sort();
+    const md = d=>{ const p=parseYMD(d); return `${p.m}/${p.d}`; };
+    // 이어지는 시각은 '오전 11시 ~ 오후 3시'처럼 묶기 (수업 시작 시각 기준)
+    const rangesKo = hs=>{ const runs=[]; hs.forEach(h=>{ const r=runs[runs.length-1]; if(r && h%1===0 && r.b%1===0 && h-r.b===1) r.b=h; else runs.push({a:h,b:h}); });
+      return runs.map(r=> r.a===r.b ? hourKo(r.a) : `${hourKo(r.a)} ~ ${(r.a<12)===(r.b<12)?hourKo(r.b).replace(/^오[전후] /,''):hourKo(r.b)}`).join(', '); };
+    const wkOf = d=> startOfWeek(d);
+    const fx = a.fixedLines.slice().sort((x,y)=> ((x.dow+6)%7)-((y.dow+6)%7) || x.hours[0]-y.hours[0] || x.start.localeCompare(y.start));
+    let lastW=null;
+    html = durs + `<div class="me-av">
+      <div class="me-head"><div><b>${escapeHtml(t.name)} 선생님 가능시간</b><div class="muted">수업 시작 시각 기준 · 쉬는시간·예약된 수업·휴원일은 빼고 자동 계산돼요</div></div><button class="btn small secondary" style="white-space:nowrap" data-copy="${t.id}">카톡 복사</button></div>
+      ${teacherHasRules(t.id) ? `<div class="me-cols">
+        <section class="me-col"><h4>📌 고정 가능 <small>매주 같은 시간 · 요일순</small></h4>
+          ${fx.length ? fx.map(g=>`<div class="fx"><span class="dw ${g.dow===0||g.dow===6?'we':''}">${DAYN[g.dow]}</span><div class="fx-b">
+            <div class="fx-h">${isDualT(t.id)?availKo(t.id,repDate(t.id,g),g.hours):rangesKo(g.hours)}</div>
+            <div class="fx-s">${md(g.start)}부터${g.ongoing?'':' ~'+md(g.last)}</div>
+            ${g.exc.length?`<div class="fx-x">${escapeHtml(excTxt(g.exc))} 제외</div>`:''}</div></div>`).join('') : '<div class="me-none">없어요</div>'}
+        </section>
+        <section class="me-col"><h4>🗓 하루 가능 <small>앞으로 8주</small></h4>
+          ${od.length ? od.map(d=>{ const w=wkOf(d), sep = lastW && w!==lastW; lastW=w;
+            return `${sep?'<div class="od-sep"></div>':''}<div class="od"><span class="od-d">${md(d)} <i class="${weekdayOf(d)===0||weekdayOf(d)===6?'we':''}">${DAYN[weekdayOf(d)]}</i></span><span class="od-h">${isDualT(t.id)?availKo(t.id,d,a.oneOff[d]):rangesKo(a.oneOff[d])}</span></div>`; }).join('') : '<div class="me-none">없어요</div>'}
+        </section></div>` : '<div class="empty">아직 근무시간이 등록되지 않았어요. 운영팀에 알려주세요.</div>'}
+    </div>`;
+    root.innerHTML = html; bindDur();
+    root.querySelectorAll('[data-copy]').forEach(b=> b.onclick=()=>{
+      const txt = `⏰ ${teacherName(t.id)} 선생님 수업 가능시간 (${avDur}분) ⏰\n\n• 하루 가능 시간\n${od.length?od.map(d=>`${fmtMD(d)} ${DAYN[weekdayOf(d)]} ${availKo(t.id,d,a.oneOff[d])}`).join('\n'):'없음'}\n\n• 고정 가능 시간\n${a.fixedLines.length?a.fixedLines.map(fixedText).join('\n'):'없음'}`;
+      navigator.clipboard.writeText(txt).then(()=>toast('복사했어요.'), ()=>bigModal(`<h4>길게 눌러 복사하세요</h4><div style="white-space:pre-wrap; user-select:all">${escapeHtml(txt)}</div><div style="text-align:right; margin-top:12px"><button class="btn" onclick="closeBig()">닫기</button></div>`));
+    });
+    return;
+  }
+  html += durs + `<div class="ov-grid">${list.map(t=>{
+    if(!teacherHasRules(t.id)) return `<div class="ov-card"><div class="ov-head"><b>${escapeHtml(t.name)}</b>${isAdmin?`<button class="btn small secondary" data-at="${t.id}">시간 설정</button>`:''}</div><div class="muted">아직 근무시간이 없어요. ${isAdmin?'"시간 설정"에서 넣어주세요.':''}</div></div>`;
+    const a = computeAvailability(t.id), od = Object.keys(a.oneOff).sort();
+    return `<div class="ov-card ${t.id===availTeacher&&isAdmin?'sel':''}">
+      <div class="ov-head"><b>${escapeHtml(t.name)}</b><span><button class="btn small secondary" data-copy="${t.id}">카톡 복사</button>${isAdmin?` <button class="btn small ${t.id===availTeacher?'':'secondary'}" data-at="${t.id}">시간 설정</button>`:''}</span></div>
+      <div class="ov-sec">고정 가능 시간</div>${a.fixedLines.length ? a.fixedLines.map(g=>`<div class="ov-line">${fixedHtml(g)}</div>`).join('') : '<div class="ov-none">없음</div>'}
+      <div class="ov-sec">하루 가능 시간 (8주)</div>${od.length ? od.map(d=>`<div class="ov-line">${fmtMD(d)} ${DAYN[weekdayOf(d)]} ${availKo(t.id,d,a.oneOff[d])}</div>`).join('') : '<div class="ov-none">없음</div>'}
+    </div>`; }).join('') || '<div class="empty">강사가 없어요. 강사 관리에서 먼저 등록해주세요.</div>'}</div>
+    <div class="note">고정: 같은 요일·시간이 10주 이상 매주 비어 있을 때 (반년 앞까지 확인 · 끝까지 계속 비면 6주부터) · 딱 한 주만 막히면 (○월 ○일 제외) · 근무시간에서 쉬는시간과 예약된 수업을 뺀 시간만 '가능'이에요. 매주 다니는 학생 자리는 만들어 둔 회차가 끝나도 가능시간으로 안 떠요.${data.teachers.some(t=>noAvail(t.id))?'<br>이지원 선생님 가능시간은 아르떼 스케줄 매니저에서 봐요.':''}</div>`;
+
+  const others = activeTeachers().filter(inBranch);
+  if(isAdmin && availTeacher){
+    const t = data.teachers.find(x=>x.id===availTeacher);
+    const rules = data.workRules.filter(r=>r.teacherId===availTeacher);
+    const blocks = data.blocks.filter(b=>b.teacherId===availTeacher).map(normalizeBlock);
+    html += `<h3 class="setup-title">${escapeHtml(t.name)} 강사 · 근무시간 · 쉬는시간 설정</h3>
+    <div class="grid2"><div class="panel">
+      <div class="setup-tabs" ${editItem?'style="display:none"':''}><button data-st="work" class="${setupTab==='work'?'active':''}">근무시간 (가능 범위)</button><button data-st="break" class="${setupTab==='break'?'active':''}">쉬는시간 · 불가시간</button></div>
+      ${editItem ? `<div class="edit-note">✏️ <b>${escapeHtml(teacherName(availTeacher))}</b> 강사의 ${editItem.kind==='rule'?'근무시간':'쉬는·불가시간'}을 수정하는 중이에요. <button class="btn small secondary" id="edCancel">수정 취소</button></div>` :
+      `<div class="field"><label>강사 (여러 명 선택하면 한꺼번에)</label><div class="row" style="gap:4px 12px">${others.map(x=>`<label class="chk"><input type="checkbox" class="aT" value="${x.id}" ${x.id===availTeacher?'checked':''}> ${escapeHtml(x.name)}</label>`).join('')}</div></div>`}
+      ${setupTab==='work' ? `
+        <div class="field"><label>방식</label><select id="wMode"><option value="weekly">매주 반복 (요일 선택)</option><option value="day">특정 날짜만 (그날 되는 시간만 콕콕)</option><option value="off">휴무 (그 기간 수업 없음)</option></select></div>
+        <div class="field" id="wDays"><label>요일</label><div class="row" style="gap:4px 10px">${[1,2,3,4,5,6,0].map(i=>`<label class="chk"><input type="checkbox" class="wD" value="${i}" ${i>=1&&i<=5?'checked':''}> ${DAYN[i]}</label>`).join('')}</div></div>
+        <div class="row"><div class="field"><label id="wSLabel">시작일</label><input type="date" id="wS" value="${todayStr()}"></div><div class="field" id="wEBox" style="display:none"><label>종료일</label><input type="date" id="wE" value="${todayStr()}"></div></div>
+        <div class="field" id="wHours" style="display:none"><label>수업 가능한 시각 (수업 시작 기준 · 30분 단위도 돼요)</label><div class="hr-grid">${[9,10,11,12,13,14,15,16,17,18,19,20,21].map(h=>`<div class="hr-row"><label class="chk"><input type="checkbox" class="wHr" value="${h}"> ${h}:00</label>${h<21?`<label class="chk half"><input type="checkbox" class="wHr" value="${h+0.5}"> ${h}:30</label>`:''}</div>`).join('')}</div></div>
+        <div class="row" id="wTime"><div class="field"><label>첫 수업 시작</label><select id="wSH">${[9,10,11,12,13,14,15,16,17,18,19,20].flatMap(h=>[h,h+0.5]).map(h=>`<option value="${h}" ${h===11?'selected':''}>${h%1?Math.floor(h)+':30 (30분 시작)':h+':00'}</option>`).join('')}</select></div>
+          <div class="field"><label>마지막 수업 끝</label><select id="wEH">${[12,13,14,15,16,17,18,19,20,21,22].flatMap(h=>[h,h+0.5]).filter(h=>h<=22).map(h=>`<option value="${h}" ${h===21?'selected':''}>${h%1?Math.floor(h)+':30':h+':00'}</option>`).join('')}</select></div></div>
+        <div class="muted" style="font-size:12px; margin:-4px 0 8px">보통은 정시(00분) 시작이에요. 30분 시작 선생님만 "18:30 (30분 시작)"처럼 고르면 18:30·19:30·20:30… 으로 잡혀요.</div>
+        <button class="btn" id="wAdd">${editItem?'수정 저장':'근무시간 등록'}</button>
+        <div class="note" id="wNote">매주 반복은 시작일부터 계속 적용돼요(끝나는 날 없음). 예: 11~21이면 11시부터 20시 수업까지 가능. 그날만 다르면 '특정 날짜만'으로 넣으면 그날은 그 시간이 우선이에요.</div>` : `
+        <div class="field"><label>반복 방식</label><select id="bMode"><option value="weekly">매주 반복 (요일 선택)</option><option value="range">특정 날짜·기간 (하루도 가능)</option></select></div>
+        <div class="field" id="bDays"><label>요일</label><div class="row" style="gap:4px 10px">${[1,2,3,4,5,6,0].map(i=>`<label class="chk"><input type="checkbox" class="bD" value="${i}"> ${DAYN[i]}</label>`).join('')}</div></div>
+        <div class="row" id="bDates" style="display:none"><div class="field"><label>시작일</label><input type="date" id="bS" value="${todayStr()}"></div><div class="field"><label>종료일</label><input type="date" id="bE" value="${todayStr()}"></div></div>
+        <div class="row" id="bTime"><div class="field"><label>시작시간</label><input type="time" id="bST" value="12:00"></div><div class="field"><label>종료시간</label><input type="time" id="bET" value="13:00"></div></div>
+        <label class="chk" style="margin-bottom:8px"><input type="checkbox" id="bAll"> 하루 종일 불가</label>
+        <div class="field"><label>이름 (선택)</label><input id="bLabel" placeholder="예: 점심시간, 개인사정"></div>
+        <button class="btn" id="bAdd">${editItem?'수정 저장':'쉬는시간 등록'}</button>
+        <div class="note">강사 관리 탭의 쉬는시간 등록과 같은 데이터예요.</div>`}
+    </div>
+    <div class="panel"><div class="row" style="justify-content:space-between; align-items:center; margin-bottom:6px"><h3 style="margin:0">강사별 등록 내용</h3>
+      <span><button class="btn small secondary" id="gOpenAll">모두 펼치기</button> <button class="btn small secondary" id="gCloseAll">모두 접기</button></span></div>
+      <div class="muted" style="margin-bottom:8px">강사 이름을 누르면 펼쳐져요. '수정'을 누르면 왼쪽에서 고칠 수 있어요.</div>
+      ${others.map(x=>{
+        const rs = data.workRules.filter(r=>r.teacherId===x.id).sort((p,q)=> (p.mode==='weekly'?0:1)-(q.mode==='weekly'?0:1) || (p.startDate||p.date||'').localeCompare(q.startDate||q.date||''));
+        const bs = data.blocks.filter(bk=>bk.teacherId===x.id).map(normalizeBlock).sort((p,q)=> (p.mode==='weekly'?0:1)-(q.mode==='weekly'?0:1) || (p.startDate||'').localeCompare(q.startDate||'') || p.startTime.localeCompare(q.startTime));
+        const isOpen = openGroups ? openGroups.has(x.id) : x.id===availTeacher;
+        const ed = (k,id)=> editItem && editItem.kind===k && editItem.id===id;
+        return `<details class="rg ${x.id===availTeacher?'cur':''}" data-g="${x.id}" ${isOpen?'open':''}>
+          <summary><b>${escapeHtml(x.name)}</b> <span class="muted">근무 ${rs.length} · 쉬는·불가 ${bs.length}</span>${rs.length?'':' <span class="badge noshow">근무시간 없음</span>'}</summary>
+          ${(rs.length||bs.length) ? `<table class="rg-t"><tbody>
+          ${rs.map(r=>`<tr class="${ed('rule',r.id)?'editing':''}"><td><span class="badge ${r.mode==='off'?'noshow':r.mode==='weekly'?'blocked':'delayed'}">${r.mode==='weekly'?'매주 근무':r.mode==='off'?'휴무':'날짜 근무'}</span></td>
+            <td>${ruleDateTxt(r)}</td><td>${ruleTimeTxt(r)}</td>
+            <td class="nw"><button class="btn small secondary" data-edrule="${r.id}">수정</button> <button class="btn small danger" data-delrule="${r.id}">삭제</button></td></tr>`).join('')}
+          ${bs.map(bk=>`<tr class="${ed('block',bk.id)?'editing':''}"><td><span class="badge blocked">쉬는·불가</span></td>
+            <td>${blockDateTxt(bk)}${bk.label?` <span class="muted">· ${escapeHtml(bk.label)}</span>`:''}</td><td class="nw">${bk.startTime==='00:00'&&bk.endTime==='23:59'?'하루 종일':`${bk.startTime}~${bk.endTime}`}</td>
+            <td class="nw"><button class="btn small secondary" data-edblock="${bk.id}">수정</button> <button class="btn small danger" data-delblock2="${bk.id}">삭제</button></td></tr>`).join('')}
+          </tbody></table>` : '<div class="muted" style="padding:6px 2px">등록된 내용이 없어요.</div>'}
+        </details>`; }).join('')}
+    </div>    </div></div>`;
+  }
+  root.innerHTML = html; bindDur();
+
+  root.querySelectorAll('[data-at]').forEach(b=> b.onclick=()=>{ availTeacher=b.dataset.at; editItem=null; openGroups=new Set([...(openGroups||[]), b.dataset.at]); render(); setTimeout(()=>{ const el=document.querySelector('.setup-title'); if(el) el.scrollIntoView({behavior:'smooth'}); },50); });
+  root.querySelectorAll('[data-st]').forEach(b=> b.onclick=()=>{ setupTab=b.dataset.st; editItem=null; render(); });
+  root.querySelectorAll('[data-copy]').forEach(b=> b.onclick=()=>{
+    const t=b.dataset.copy, a=computeAvailability(t), od=Object.keys(a.oneOff).sort();
+    const txt = `⏰ ${teacherName(t)} 선생님 수업 가능시간 (${avDur}분) ⏰\n\n• 하루 가능 시간\n${od.length?od.map(d=>`${fmtMD(d)} ${DAYN[weekdayOf(d)]} ${availKo(t,d,a.oneOff[d])}`).join('\n'):'없음'}\n\n• 고정 가능 시간\n${a.fixedLines.length?a.fixedLines.map(fixedText).join('\n'):'없음'}`;
+    navigator.clipboard.writeText(txt).then(()=>toast('복사했어요.'), ()=>bigModal(`<h4>길게 눌러 복사하세요</h4><div style="white-space:pre-wrap; user-select:all">${escapeHtml(txt)}</div><div style="text-align:right; margin-top:12px"><button class="btn" onclick="closeBig()">닫기</button></div>`));
+  });
+  const clAdd=document.getElementById('clAdd');
+  if(clAdd) clAdd.onclick=()=>{
+    const name=document.getElementById('clName').value.trim()||'휴원', sd=document.getElementById('clS').value, ed=document.getElementById('clE').value;
+    if(!sd||!ed||ed<sd) return toast('날짜를 확인해주세요.');
+    const hit = data.sessions.filter(x=> x.status!=='delayed_moved' && x.date>=sd && x.date<=ed);
+    const go = ()=>{ data.closures.push({ id:uid(), name, startDate:sd, endDate:ed }); saveData(); render(); toast(`${name} 휴원일을 추가했어요.`); };
+    if(hit.length){
+      const lines = hit.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)).slice(0,15).map(x=>{
+        const st=data.students.find(y=>y.id===x.studentId);
+        return `· ${fmtDateShort(x.date)} ${x.time}  ${st?st.name:'(삭제된 학생)'} / ${teacherName(x.teacherId)}`;
+      }).join('\n');
+      return openConfirmActionModal(escapeHtml(`이 기간에 이미 잡힌 수업이 ${hit.length}개 있어요.\n\n${lines}${hit.length>15?'\n…':''}\n\n수업은 그대로 두고(필요하면 직접 옮겨주세요) 휴원일만 추가할까요?`).replace(/\n/g,'<br>'), '휴원일 추가', go);
+    }
+    go();
+  };
+  root.querySelectorAll('[data-edcl]').forEach(b=> b.onclick=()=>{
+    const c=data.closures.find(x=>x.id===b.dataset.edcl); if(!c) return;
+    const bd=bigModal(`<h4>휴원일 수정</h4>
+      <div class="field"><label>이름</label><input id="ecN" value="${escapeHtml(c.name)}"></div>
+      <div class="row"><div class="field"><label>시작일</label><input type="date" id="ecS" value="${c.startDate}"></div><div class="field"><label>종료일</label><input type="date" id="ecE" value="${c.endDate}"></div></div>
+      <div class="row" style="justify-content:flex-end; gap:8px; margin-top:12px"><button class="btn secondary" id="ecX">취소</button><button class="btn" id="ecOk">저장</button></div>`);
+    bd.querySelector('#ecX').onclick=closeBig;
+    bd.querySelector('#ecOk').onclick=()=>{
+      const sd=bd.querySelector('#ecS').value, ed=bd.querySelector('#ecE').value;
+      if(!sd||!ed||ed<sd) return toast('날짜를 확인해주세요.');
+      Object.assign(c,{ name:bd.querySelector('#ecN').value.trim()||c.name, startDate:sd, endDate:ed });
+      closeBig(); saveData(); render(); toast('휴원일을 수정했어요.');
+    };
+  });
+  root.querySelectorAll('[data-delcl]').forEach(b=> b.onclick=()=>{ const c=data.closures.find(x=>x.id===b.dataset.delcl); if(!c) return; openConfirmModal(`${escapeHtml(c.name)} 휴원일을 삭제할까요?`, ()=>{ data.closures=data.closures.filter(x=>x.id!==c.id); saveData(); render(); }); });
+  if(!isAdmin || !availTeacher) return;
+  const picked = ()=> editItem ? [availTeacher] : [...document.querySelectorAll('.aT:checked')].map(c=>c.value);
+  const setChecks = (cls, arr)=> document.querySelectorAll(cls).forEach(c=> c.checked = arr.includes(+c.value));
+  // 수정할 내용을 왼쪽 칸에 채우기
+  if(editItem && editItem.kind==='rule'){
+    const r = data.workRules.find(x=>x.id===editItem.id);
+    if(r){ const m = r.mode==='range' ? 'weekly' : r.mode; document.getElementById('wMode').value=m; setChecks('.wD', r.weekdays||[]);
+      document.getElementById('wS').value = r.mode==='day' ? r.date : r.startDate; document.getElementById('wE').value = r.endDate||r.startDate;
+      if(r.startH!=null){ document.getElementById('wSH').value=String(r.startH); document.getElementById('wEH').value=String(r.endH); }
+      setChecks('.wHr', r.hours||[]); }
+  }
+  if(editItem && editItem.kind==='block'){
+    const bk = data.blocks.find(x=>x.id===editItem.id);
+    if(bk){ const w=bk.mode==='weekly', all=bk.startTime==='00:00'&&bk.endTime==='23:59';
+      document.getElementById('bMode').value=w?'weekly':'range'; setChecks('.bD', bk.weekdays||[]);
+      document.getElementById('bDays').style.display=w?'':'none'; document.getElementById('bDates').style.display=w?'none':'';
+      if(!w){ document.getElementById('bS').value=bk.startDate; document.getElementById('bE').value=bk.endDate; }
+      document.getElementById('bAll').checked=all; document.getElementById('bTime').style.display=all?'none':'';
+      if(!all){ document.getElementById('bST').value=bk.startTime; document.getElementById('bET').value=bk.endTime; }
+      document.getElementById('bLabel').value=bk.label||''; }
+  }
+  const ec=document.getElementById('edCancel'); if(ec) ec.onclick=()=>{ editItem=null; render(); };
+  const wMode=document.getElementById('wMode');
+  if(wMode){
+    const wModeUI=()=>{ const m=wMode.value;
+      document.getElementById('wDays').style.display=m==='weekly'?'':'none';
+      document.getElementById('wTime').style.display=m==='weekly'?'':'none';
+      document.getElementById('wHours').style.display=m==='day'?'':'none';
+      document.getElementById('wEBox').style.display=m==='off'?'':'none';
+      document.getElementById('wSLabel').textContent = m==='day'?'날짜':'시작일'; };
+    wMode.onchange=wModeUI; wModeUI();
+    document.getElementById('wAdd').onclick=()=>{
+      const ts=picked(), mode=wMode.value, days=[...document.querySelectorAll('.wD:checked')].map(c=>+c.value);
+      const sd=document.getElementById('wS').value, sh=+document.getElementById('wSH').value, eh=+document.getElementById('wEH').value;
+      const ed = mode==='off' ? document.getElementById('wE').value : '';
+      const hrs=[...document.querySelectorAll('.wHr:checked')].map(c=>+c.value).sort((a,b)=>a-b);
+      if(!ts.length) return toast('강사를 선택해주세요.');
+      if(mode==='weekly' && !days.length) return toast('요일을 선택해주세요.');
+      if(!sd) return toast('날짜를 확인해주세요.');
+      if(mode==='off' && (!ed || ed<sd)) return toast('휴무 종료일을 확인해주세요.');
+      if(mode==='weekly' && eh<=sh) return toast('끝나는 시각이 시작보다 늦어야 해요.');
+      if(mode==='day' && !hrs.length) return toast('가능한 시각을 하나 이상 골라주세요.');
+      const val = mode==='day' ? { mode, date:sd, hours:hrs, weekdays:[], startDate:sd, endDate:sd }
+        : mode==='off' ? { mode, weekdays:[], startDate:sd, endDate:ed }
+        : { mode, weekdays:days, startDate:sd, endDate:'', startH:sh, endH:eh };
+      if(editItem){ const r=data.workRules.find(x=>x.id===editItem.id); if(r){ ['date','hours','startH','endH'].forEach(k=>delete r[k]); Object.assign(r,val); } editItem=null; saveData(); render(); return toast('수정했어요. 가능시간을 다시 계산했어요.'); }
+      ts.forEach(t=> data.workRules.push({ id:uid(), teacherId:t, ...val }));
+      openGroups = new Set([...(openGroups||[availTeacher]), ...ts]);
+      saveData(); render(); toast(`${ts.map(teacherName).join('·')} 근무시간을 등록했어요. 오른쪽에서 확인하세요.`);
+    };
+  }
+  const bMode=document.getElementById('bMode');
+  if(bMode){
+    bMode.onchange=()=>{ const w=bMode.value==='weekly'; document.getElementById('bDays').style.display=w?'':'none'; document.getElementById('bDates').style.display=w?'none':''; };
+    document.getElementById('bAll').onchange=e=>{ document.getElementById('bTime').style.display=e.target.checked?'none':''; };
+    document.getElementById('bAdd').onclick=()=>{
+      const ts=picked(), mode=bMode.value, all=document.getElementById('bAll').checked;
+      const st=all?'00:00':document.getElementById('bST').value, et=all?'23:59':document.getElementById('bET').value;
+      if(!ts.length) return toast('강사를 선택해주세요.');
+      if(!all && (!st||!et||et<=st)) return toast('종료시간은 시작시간보다 늦어야 해요.');
+      const base={ mode, startTime:st, endTime:et, label:document.getElementById('bLabel').value.trim(), excludedDates:[] };
+      if(mode==='weekly'){ base.weekdays=[...document.querySelectorAll('.bD:checked')].map(c=>+c.value); if(!base.weekdays.length) return toast('요일을 선택해주세요.'); }
+      else { base.startDate=document.getElementById('bS').value; base.endDate=document.getElementById('bE').value; if(!base.startDate||base.endDate<base.startDate) return toast('날짜를 확인해주세요.'); }
+      if(editItem){ const bk=data.blocks.find(x=>x.id===editItem.id); if(bk){ const keep=bk.excludedDates||[]; Object.keys(bk).forEach(k=>{ if(!['id','teacherId'].includes(k)) delete bk[k]; }); Object.assign(bk, base, { excludedDates:keep }); } editItem=null; saveData(); render(); return toast('수정했어요.'); }
+      ts.forEach(t=> data.blocks.push({ ...base, id:uid(), teacherId:t }));
+      openGroups = new Set([...(openGroups||[availTeacher]), ...ts]);
+      saveData(); render(); toast(`${ts.map(teacherName).join('·')} 쉬는시간을 등록했어요. 오른쪽에서 확인하세요.`);
+    };
+  }
+  const goEdit = (kind,id,tid)=>{ editItem={kind,id}; availTeacher=tid; setupTab=kind==='rule'?'work':'break'; openGroups=new Set([...(openGroups||[]), tid]); render();
+    setTimeout(()=>{ const el=document.querySelector('.setup-title'); if(el) el.scrollIntoView({behavior:'smooth'}); },50); };
+  root.querySelectorAll('[data-edrule]').forEach(b=> b.onclick=()=>{ const r=data.workRules.find(x=>x.id===b.dataset.edrule); if(r) goEdit('rule',r.id,r.teacherId); });
+  root.querySelectorAll('[data-edblock]').forEach(b=> b.onclick=()=>{ const x=data.blocks.find(y=>y.id===b.dataset.edblock); if(x) goEdit('block',x.id,x.teacherId); });
+  root.querySelectorAll('details.rg').forEach(d=> d.ontoggle=()=>{ openGroups = new Set([...root.querySelectorAll('details.rg[open]')].map(x=>x.dataset.g)); });
+  const ga=document.getElementById('gOpenAll'), gc=document.getElementById('gCloseAll');
+  if(ga) ga.onclick=()=>{ openGroups=new Set(others.map(x=>x.id)); render(); };
+  if(gc) gc.onclick=()=>{ openGroups=new Set(); render(); };
+  root.querySelectorAll('[data-delrule]').forEach(b=> b.onclick=()=>{ openConfirmModal('이 근무시간을 삭제할까요?', ()=>{ if(editItem&&editItem.id===b.dataset.delrule) editItem=null; data.workRules=data.workRules.filter(r=>r.id!==b.dataset.delrule); saveData(); render(); toast('삭제했어요.'); }); });
+  root.querySelectorAll('[data-delblock2]').forEach(b=> b.onclick=()=>{ openConfirmModal('이 쉬는·불가시간을 삭제할까요?', ()=>{ if(editItem&&editItem.id===b.dataset.delblock2) editItem=null; data.blocks=data.blocks.filter(x=>x.id!==b.dataset.delblock2); saveData(); render(); toast('삭제했어요.'); }); });
+}
+
+
+// ---------------- 업무톡으로 예약 카드 보내기 ----------------
+// 업무톡 칸(able-talk-v1)에만 써요. 정식 업무톡으로 바꿔도 같은 칸을 그대로 이어서 써요. 스케줄 데이터와 별개 칸이에요.
+const TALK_ROW = 'able-talk-v1', PUSH_ROW = 'able-push-subs-v1';
+async function postBookingCard(student, newSessions, extra){
+  try{
+    const slots = newSessions.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(s=>({ date:s.date, h:tH(s.time), who:s.teacherId, r:s.round }));
+    const teachers = [...new Set(slots.map(s=>s.who))];
+    const n = new Date(), at = `${todayStr()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+    const d = student.detail || {};
+    const card = { id:uid(), branch:'daegu', type:'book', at, author:'admin', source:'sched', student:student.name, studentId:student.id, teachers,
+      subjects:student.subjects||[], count:slots.length, cycle:student.paymentCycle===8?8:4, dur:newSessions[0].duration||50, gender:student.gender||'unknown', slots, deposit:(extra&&extra.deposit)||'', receipt:(extra&&extra.receipt)||'',
+      note:d.specialNotes||'', detail:d, confirms:{ admin:true }, comments:[], hearts:[] };
+    for(let tries=0; tries<3; tries++){
+      const { data: row } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', TALK_ROW).maybeSingle();
+      const val = (row && row.value) || { cards:[], events:[] };
+      val.cards = val.cards || []; val.cards.push(card);
+      const ts = new Date().toISOString();
+      if(!row){ const { error } = await supabaseClient.from('app_data').insert({ id:TALK_ROW, value:val, updated_at:ts }); if(!error){ pushBookingCard(card); toast(`업무톡에 ${student.name} 예약 글도 올렸어요.`); return; } continue; }
+      const { data: up } = await supabaseClient.from('app_data').update({ value:val, updated_at:ts }).eq('id', TALK_ROW).eq('updated_at', row.updated_at).select('updated_at');
+      if(up && up.length){ pushBookingCard(card); toast(`업무톡에 ${student.name} 예약 글도 올렸어요.`); return; }
+    }
+    toast('학생은 등록됐지만 업무톡 예약 글은 못 올렸어요. 업무톡에 직접 알려주세요.');
+  }catch(e){ console.error('업무톡 카드 보내기 실패', e); toast('학생은 등록됐지만 업무톡 예약 글은 못 올렸어요.'); }
+}
+// ★ 담당 선생님 휴대폰으로 알림 (업무톡에서 '휴대폰 알림 켜기'를 한 기기만)
+async function pushBookingCard(card){
+  try{
+    const ids = card.teachers.filter(id=>{ const t=data.teachers.find(x=>x.id===id); return t && !t.retired && t.role!=='manager'; }).concat(['admin']);   // 운영팀은 모든 알림
+    let skip=null; try{ const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration('able-talk.html'); const sb2 = reg && await reg.pushManager.getSubscription(); skip = sb2 && sb2.endpoint; }catch(e){}
+    const { data: row } = await supabaseClient.from('app_data').select('value').eq('id', PUSH_ROW).maybeSingle();
+    const subs = (row && row.value && row.value.subs) || [];
+    const s0 = card.slots[0], p = s0 ? parseYMD(s0.date) : null;
+    const body = `${card.teachers.map(teacherName).join('·')} 선생님 · ${s0?`${p.m}/${p.d}(${DAYN[weekdayOf(s0.date)]}) ${hourKo(s0.h)}부터 `:''}${card.count||card.slots.length}회`;
+    const items = [];
+    ids.forEach(id=> subs.filter(x=>x.who===id && x.endpoint!==skip).forEach(x=> items.push({ sub:{ endpoint:x.endpoint, keys:x.keys },
+      payload:{ title:`[에이블] 📅 새 예약 · ${card.student}`, icon:'able-icon-192.png', body, tag:card.id, url:`able-talk.html${id==='admin'?'':'?teacher='+encodeURIComponent(id)}#card-${card.id}` } })));
+    if(!items.length) return;
+    const { data: res } = await supabaseClient.functions.invoke('send-push', { body:{ items } });
+    const rs = (res&&res.results)||[];
+    const dead = rs.filter(r=>r.status===404||r.status===410).map(r=>r.endpoint);
+    const { data: r2 } = await supabaseClient.from('app_data').select('value, updated_at').eq('id', PUSH_ROW).maybeSingle();
+    if(r2){
+      if(dead.length) r2.value.subs = (r2.value.subs||[]).filter(x=>!dead.includes(x.endpoint));
+      r2.value.log = rs.map(r=>({ at:new Date().toISOString(), from:'admin(스케줄)', to:(subs.find(x=>x.endpoint===r.endpoint)||{}).who, host:(r.endpoint||'').split('/')[2], status:r.status, error:r.error||'' })).concat(r2.value.log||[]).slice(0,40);
+      await supabaseClient.from('app_data').update({ value:r2.value, updated_at:new Date().toISOString() }).eq('id',PUSH_ROW).eq('updated_at', r2.updated_at);
+    }
+  }catch(e){ console.warn('알림 보내기 실패', e); }
 }
 
 // ---------------- TEACHERS TAB ----------------
@@ -2815,7 +3320,8 @@ function renderTeachers(root){
       html += `<tr><td><b>${t.name}</b></td><td>${cnt}명</td>
         <td>${t.pin ? '<span class="badge completed">설정됨 🔒</span>' : '<span class="muted">미설정</span>'}</td>
         <td class="actions-cell">
-          <button class="btn small secondary" data-copy-link="${t.id}">🔗 개인 링크 복사</button>
+          <button class="btn small secondary" data-copy-link="${t.id}">🔗 시간표 링크 복사</button>
+          <button class="btn small secondary" data-copy-talk="${t.id}">💬 업무톡 링크 복사</button>
           <button class="btn small secondary" data-set-pin="${t.id}">${t.pin ? 'PIN 변경' : 'PIN 설정'}</button>
           ${t.pin ? `<button class="btn small secondary" data-clear-pin="${t.id}">PIN 해제</button>` : ''}
           <button class="btn small danger" data-del-teacher="${t.id}">삭제</button>
@@ -2936,6 +3442,7 @@ function renderTeachers(root){
       }
     };
   });
+  root.querySelectorAll('[data-copy-talk]').forEach(btn=>{ btn.onclick = async ()=>{ const url = new URL('able-talk.html?teacher='+encodeURIComponent(btn.dataset.copyTalk), location.href).href; try{ await navigator.clipboard.writeText(url); toast('업무톡 링크를 복사했어요. 강사님께 그대로 보내주세요.'); }catch(e){ prompt('아래 링크를 복사해서 강사님께 보내주세요:', url); } }; });
   root.querySelectorAll('[data-set-pin]').forEach(btn=>{
     btn.onclick = ()=>{
       const teacher = data.teachers.find(t=>t.id===btn.dataset.setPin);
