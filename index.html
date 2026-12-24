@@ -293,6 +293,10 @@
   .rbd{position:fixed; inset:0; background:rgba(12,30,66,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:16px;} .rbd.show{display:flex;} .rsheet{background:#fff; border-radius:18px; padding:20px; width:100%; max-width:440px;}
   .field .hr-grid label,.field .chk{color:var(--ink);}
   @media (max-width:640px){ .cal-grid{gap:3px; grid-template-columns:repeat(7,minmax(0,1fr));} .cal-cell{padding:3px;} .tt-cell{white-space:normal; padding:2px 3px;} .app{padding-left:10px; padding-right:10px;} header.top,nav.tabs{margin-left:-10px; margin-right:-10px;} .panel{padding:14px 10px;} table:not(.rg-t){display:block; overflow-x:auto;} .rg-t td{padding:6px 4px;} }
+  .arte-tag{ font-size:11px; font-weight:800; background:#EDE7F6; color:#553A86; border-radius:6px; padding:2px 7px; white-space:nowrap; } .tt-cell.arte-cell{ background:#EDE7F6; color:#553A86; }
+  .tk-mini{ border:0; background:none; padding:0; cursor:pointer; display:flex; gap:4px; font:inherit; } .tk-mini span{ font-size:12px; font-weight:700; border-radius:6px; padding:3px 7px; background:#E7F3EC; color:#1E6B47; white-space:nowrap; } .tk-mini .used{ background:#E3E5EC; color:#5B6275; } .tk-mini .over{ background:#FBE3DF; color:#A33A2C; }
+  .tk-box{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:12px; } .tk-box.cur{ border-color:var(--navy); border-width:2px; } .tk-hist{ max-height:56vh; overflow:auto; } .tk-h{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+  .tk-r{ display:grid; grid-template-columns:68px 1fr auto; gap:8px; align-items:center; padding:5px 0; color:#1E6B47; } .tk-r.used{ color:#5B6275; } .tk-r.over{ color:#A33A2C; font-weight:700; } .tk-chk{ display:block; background:#F1F3FA; border-radius:9px; padding:9px 11px; margin:4px 0 10px; font-weight:700; cursor:pointer; } .tk-chk small{ display:block; font-weight:500; margin-top:3px; }
   .mv-list{ display:grid; gap:8px; max-height:52vh; overflow:auto; }
   .mv-row{ display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
   .mv-name{ cursor:pointer; } .mv-name input{ width:17px; height:17px; vertical-align:-3px; margin-right:4px; }
@@ -472,7 +476,7 @@ async function fetchData(){
 
 async function loadData(){
   try{
-    await fetchData();
+    await Promise.all([fetchData(), arteRefresh(supabaseClient)]);
   }catch(e){
     console.error('loadData error', e);
     data = emptyData();
@@ -745,6 +749,8 @@ async function refreshFromServer(){
 // 창으로 돌아오거나(다른 탭/앱에 갔다가) 몇 초마다, 서버에 더 새로운 내용이 있으면 자동으로
 // 불러와요. 창(모달)이 열려 있거나 입력 중이거나 저장 중일 때는 방해하지 않게 건너뛰어요.
 let remoteCheckRunning = false;
+let artePending = false;
+setInterval(async ()=>{ if(!appUnlocked || !data || loadFailed) return; if(await arteRefresh(supabaseClient)){ _ix.sig=null; artePending=true; } if(artePending && ['avail','timetable'].includes(currentTab) && safeToRerender()){ artePending=false; render(); } }, 15000);
 async function checkRemoteChanges(){
   if(remoteCheckRunning) return;
   if(!appUnlocked || saveInFlight || saveQueued) return;
@@ -906,10 +912,112 @@ const DEFAULT_CLOSURES = [
   { id:'cl-2027-chuseok', name:'추석', startDate:'2027-09-14', endDate:'2027-09-16' },
 ];
 // teacherId를 주면: 그 강사가 그날 '특정 날짜만' 근무시간을 넣었으면 휴원이어도 수업 가능으로 봐요.
+// ===== 🗣️ 이지원 선생님: 아르떼 시간표를 읽어서 가능시간 계산 (읽기만 해요, 아르떼에는 아무것도 쓰지 않아요) =====
+// 근무시간·휴원일 = 아르떼 시범판 설정 / 수업 = 아르떼 기존 + 시범판 둘 다. 둘 중 한 곳에라도 수업이 있으면 '가능'에서 빼요.
+const ARTE_MAIN = 'academy-data-v1', ARTE_PILOT = 'academy-data-pilot-v1', ARTE_NAMES = ['이지원'], ARTE_ACTS = ['acting_audition','acting_hobby','musical_audition','musical_hobby','vocal_audition','vocal_hobby'];
+const arteHolds = (()=>{
+const EXT_RELEASE = { 4:3, 8:6, 12:10 };
+const HOLD_SPEECH_IDS = ['voice','care','smart','pt','business','communication','group','stewardess','middle_school_speech'];   // 스피치 항목
+const extRelease = n=> EXT_RELEASE[n] || (n<=8 ? n-1 : n-2);
+function splitPkgs(student, sorted){
+  const sizes = (student && Array.isArray(student.pkgs) && student.pkgs.length>1) ? student.pkgs : null;
+  if(!sizes) return null;
+  const out = []; let i = 0;
+  sizes.forEach((n, k)=>{ const last = k===sizes.length-1; const part = last ? sorted.slice(i) : sorted.slice(i, i+n); out.push({ no:k+1, size: last ? Math.max(n, part.length) : n, list: part }); i += n; });
+  return out;
+}
+function buildHolds(d, today){
+  const tb = {}; (d.teachers||[]).forEach(t=> tb[t.id] = t.branch||'daegu');
+  const by = {}; (d.sessions||[]).forEach(s=>{ if(s.status==='delayed_moved') return; (by[s.studentId]=by[s.studentId]||[]).push(s); });
+  const holds = [];
+  (d.students||[]).forEach(st=>{
+    const all = (by[st.id]||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+    if(!all.length) return;
+    const parts = splitPkgs(st, all), lastPart = parts ? parts[parts.length-1] : null;
+    const list = lastPart ? lastPart.list : all;
+    if(!list.length) return;
+    const last = list[list.length-1];
+    if(last.date < today || tb[last.teacherId]!=='daegu') return;
+    const n = lastPart ? lastPart.size : (+st.totalSessions || list.length);
+    if(!EXT_RELEASE[n]) return;                       // 4·8·12회 과정만 (3회 같은 단기 과정은 안 잡아요)
+    if(!(st.subjects||[]).some(id=>HOLD_SPEECH_IDS.includes(id))) return;   // 스피치 과목 학생만 (면접 등은 안 잡아요)
+    // 매주 같은 요일·시간으로 다니는 학생만. 보강으로 1~2번 다른 요일·시간에 간 건 괜찮아요
+    //  → 가장 많이 다닌 요일·시간을 그 학생의 '원래 자리'로 봐요
+    const cnt = {}; list.forEach(x=>{ const k=weekdayOf(x.date)+'|'+x.time; cnt[k]=(cnt[k]||0)+1; });
+    const [regKey, regN] = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    if(regN < Math.max(2, list.length-2)) return;
+    const [regDow, regTime] = [ +regKey.split('|')[0], regKey.split('|')[1] ];
+    const rel = list[Math.min(extRelease(n), list.length)-1];
+    if(!rel || rel.date <= today) return;        // 연장 확인 회차가 지났으면 풀어요
+    holds.push({ t:(list.filter(x=>weekdayOf(x.date)===regDow && x.time===regTime).pop()||last).teacherId, dow:regDow, time:regTime, after:last.date, until:rel.date, round:extRelease(n), student:st.name, n });
+  });
+  return holds;
+}
+  return buildHolds;
+})();
+let arteRows = {}, arteErr = true, _ax = {};
+const axNm = n=> String(n||'').replace(/\s+/g,'');
+async function arteRefresh(client){   // 바뀌었을 때만 새로 받아요. 새 내용이 있으면 true
+  let ch = false, bad = false;
+  await Promise.all([ARTE_MAIN, ARTE_PILOT].map(async id=>{
+    try{
+      const a = await client.from('app_data').select('updated_at').eq('id', id).maybeSingle(); if(a.error) throw a.error;
+      if(!a.data){ if(id===ARTE_MAIN) throw new Error('no row'); if(arteRows[id]){ delete arteRows[id]; ch = true; } return; }
+      if(arteRows[id] && arteRows[id].updated_at===a.data.updated_at) return;
+      const b = await client.from('app_data').select('value, updated_at').eq('id', id).maybeSingle(); if(b.error || !b.data || !b.data.value) throw (b.error || new Error('no value'));
+      arteRows[id] = b.data; ch = true;
+    }catch(e){ console.error('arte load', id, e); bad = true; }
+  }));
+  if(bad!==arteErr){ arteErr = bad; ch = true; }
+  if(ch) _ax = {};
+  return ch;
+}
+// d: 에이블 스케줄, t: 에이블 강사 id → 아르떼 쪽 정보 (이지원 선생님이 아니면 null)
+function arteOf(d, t){
+  const T = ((d||{}).teachers||[]).find(x=>x.id===t); if(!T || !ARTE_NAMES.includes(axNm(T.name))) return null;
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`, k = t+'|'+today+'|'+(d.students||[]).length;
+  if(_ax.k===k) return _ax.v;
+  const nm = axNm(T.name), ids = v=> new Set((v.teachers||[]).filter(x=>axNm(x.name)===nm && !x.retired).map(x=>x.id));
+  const mine = new Set((d.students||[]).filter(s=>!s.deleted).map(s=>axNm(s.name)));   // 에이블에 있는 학생
+  const v = { rules:[], closures:[], blocks:[], sess:[], holds:[], byDay:new Map() }, seen = new Set(), bs = new Set();
+  [ARTE_MAIN, ARTE_PILOT].forEach(id=>{
+    const a = arteRows[id] && arteRows[id].value; if(!a) return; const I = ids(a), sm = {}; (a.students||[]).forEach(s=> sm[s.id]=s);
+    if(id===ARTE_PILOT || !arteRows[ARTE_PILOT]){ v.rules = (a.workRules||[]).filter(r=>I.has(r.teacherId)); v.closures = (a.closures||[]).map(c=>({ ...c, on:(c.teachers||[]).some(x=>I.has(x)) })); }
+    (a.blocks||[]).filter(b=>I.has(b.teacherId)).forEach(b=>{ const q=JSON.stringify([b.mode,b.weekdays,b.startDate,b.endDate,b.date,b.time,b.startTime,b.endTime,b.excludedDates]); if(!bs.has(q)){ bs.add(q); v.blocks.push(b); } });
+    (a.sessions||[]).forEach(x=>{
+      if(!I.has(x.teacherId) || x.status==='delayed_moved' || !x.date || !x.time) return;
+      const s = sm[x.studentId]||{}, act = (s.subjects||[]).some(q=>ARTE_ACTS.includes(q));
+      if(act && mine.has(axNm(s.name))) return;             // 에이블로 옮긴 학생의 옛 기록은 세지 않아요
+      const q = x.date+'|'+x.time, main = id===ARTE_MAIN && !act; let o = v.byDay.get(x.date) && v.byDay.get(x.date).find(y=>y.time===x.time);
+      if(o){ o.main = o.main || main; return; }
+      o = { date:x.date, time:x.time, h:+x.time.slice(0,2)+(+x.time.slice(3,5))/60, dur:50, main, act }; v.sess.push(o); (v.byDay.get(x.date)||v.byDay.set(x.date,[]).get(x.date)).push(o);
+    });
+    try{ arteHolds({ ...a, teachers:(a.teachers||[]).map(x=> I.has(x.id)?{ ...x, branch:'daegu' }:x) }, today).filter(h=>I.has(h.t)).forEach(h=> v.holds.push({ t, dow:h.dow, time:h.time, dur:50, after:h.after, student:h.student })); }catch(e){ console.error('arte holds', e); }
+  });
+  _ax = { k, v }; return v;
+}
+// 매주 근무가 같은 날 두 개 시작하면 합쳐요 (예: 11~18시 + 18:30~21:30) — 아르떼와 같은 방식
+const arteWeekly = wk=>{ const latest = wk.reduce((m,r)=> r.startDate>m ? r.startDate : m, ''), use = wk.filter(r=>r.startDate===latest), span = r=> Array.from({length:Math.max(0,Math.ceil(r.endH-r.startH))},(_,i)=>r.startH+i); return { hours:[...new Set(use.flatMap(span))].sort((x,y)=>x-y), ranges:use.map(r=>[r.startH,r.endH]) }; };
+const arteClosed = (a, date)=> a && !a.rules.some(r=>r.mode==='day' && r.date===date) ? (a.closures.find(c=> date>=c.startDate && date<=c.endDate && !c.on) || null) : null;
+const arteBlocked = (a, date, h, dur)=> !!a && a.blocks.some(b=>{ const s=b.startTime||b.time||'00:00', e=b.endTime||b.time||s, H=t=>+t.slice(0,2)+(+t.slice(3,5))/60, dw=new Date(date+'T00:00:00').getDay();
+  if((b.excludedDates||[]).includes(date)) return false; if(b.mode==='weekly' ? !(b.weekdays||[]).includes(dw) || (b.startDate && date<b.startDate) || (b.endDate && date>b.endDate) : b.mode==='once' ? b.date!==date : !(date>=b.startDate && date<=b.endDate)) return false;
+  return s===e ? (H(s)>=h && H(s)<h+dur/60) : (h<H(e)-1e-6 && H(s)<h+dur/60-1e-6); });
+
+// ===== 🎟 보강권 · 딜레이권: 4회마다 하나씩 =====
+const TK = { mk:'보강권', dl:'딜레이권' }, tkBlk = r=> Math.floor((Math.max(1,r||1)-1)/4);
+const tkUses = (st, blk, kind)=> (st.tickets||[]).filter(x=>x.blk===blk && (!kind || x.kind===kind));
+const tkLive = (d, st)=> (d.sessions||[]).filter(x=>x.studentId===st.id && x.status!=='delayed_moved').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+function tkCur(d, st, today){ const L=tkLive(d,st), n=L.find(x=>x.date>=today)||L[L.length-1]; return n ? tkBlk(n.round) : null; }
+const tkMD = d=> `${+d.slice(5,7)}/${+d.slice(8,10)}`;
+function tkRange(d, st, blk){ const cy=st.paymentCycle===8?8:4, p=(blk*4)%cy, L=tkLive(d,st).filter(x=>tkBlk(x.round)===blk); return { rounds:`${p+1}~${p+4}회차`, dates:L.length?`${tkMD(L[0].date)}~${tkMD(L[L.length-1].date)}`:'', n:L.length }; }
+const tkAdd = (st, kind, blk, o)=>{ (st.tickets=st.tickets||[]).push({ id:'tk'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind, blk, at:new Date().toISOString().slice(0,10), ...o }); };
+const tkWhen = u=> u.date && u.kind==='dl' ? `${tkMD(u.date)} 쉬고 한 주 미룸` : u.date ? `${tkMD(u.date)}${u.to?'→'+tkMD(u.to):''}` : `${tkMD(u.at)}에 표시`;
+
 function closureOn(dateStr, teacherId){
   if(typeof data==='undefined' || !data) return null;
   if(teacherId && (data.workRules||[]).some(r=> r.teacherId===teacherId && r.mode==='day' && r.date===dateStr)) return null;
-  return (data.closures||[]).find(c=> dateStr>=c.startDate && dateStr<=c.endDate && !(teacherId && (c.teachers||[]).includes(teacherId))) || null;
+  const ax = teacherId ? arteOf(data, teacherId) : null; if(ax && ax.rules.some(r=>r.mode==='day' && r.date===dateStr)) return null;
+  return (data.closures||[]).find(c=> dateStr>=c.startDate && dateStr<=c.endDate && !(teacherId && (c.teachers||[]).includes(teacherId))) || arteAvail(teacherId) && arteClosed(ax, dateStr) || null;
 }
 
 // 매주 반복 날짜: 휴원일은 건너뛰고 그만큼 뒤로 이어서 횟수를 맞춰요
@@ -1028,6 +1136,8 @@ function checkAvailability(teacherId, date, time, duration, excludeSessionId){
   const cl = closureOn(date, teacherId); if(cl) return { type:'closure', closure: cl };
   const sessionConflict = findConflict(teacherId, date, time, duration, excludeSessionId);
   if(sessionConflict) return { type:'session', session: sessionConflict };
+  const ax = arteOf(data, teacherId), ah = ax && (ax.byDay.get(date)||[]).find(x=> x.main && ov(x.h,x.dur,tH(time),duration||50));
+  if(ah) return { type:'block', arte:true, block:{ startTime:ah.time, endTime:addMinutesToTime(ah.time,50), label:'아르떼 수업' } };
   const endTime = addMinutesToTime(time, duration || 60);
   const blockHit = blocksForTeacherOnDate(teacherId, date).find(b=>
     b.startTime === b.endTime
@@ -1045,6 +1155,7 @@ function availabilityMessage(conflict, teacherId, date, time){
     return `같은 시간에 타 학생이 있습니다. (${teacherName(teacherId)} 강사 · ${fmtDate(date)} ${s.time}~${sEnd} · ${studentName(s.studentId)} 학생)`;
   }
   const b = conflict.block;
+  if(conflict.arte) return `같은 시간에 아르떼 수업이 있어요. (${teacherName(teacherId)} 강사 · ${fmtDate(date)} ${b.startTime}~${b.endTime})`;
   const timeLabel = b.startTime===b.endTime ? b.startTime : `${b.startTime}~${b.endTime}`;
   return `이 시간은 ${teacherName(teacherId)} 강사의 쉬는시간/불가시간입니다. (${fmtDate(date)} ${timeLabel}${b.label ? ' · '+b.label : ''})`;
 }
@@ -1541,6 +1652,8 @@ function occupiedHoursForItem(item){
   let durationMinutes;
   if(item.type==='session'){
     durationMinutes = item.s.duration || 50;
+  } else if(item.type==='arte'){
+    durationMinutes = 50;
   } else {
     const b = item.b;
     durationMinutes = (b.startTime===b.endTime) ? 60 : (timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
@@ -1622,6 +1735,7 @@ function renderTimetable(root){
       let combined = [
         ...list.map(s=>({ type:'session', time:s.time, s })),
         ...blocks.map(b=>({ type:'block', time:b.startTime, b })),
+        ...(((arteOf(data,timetableTeacherId)||{byDay:new Map()}).byDay.get(dateStr))||[]).filter(x=>!x.act).map(x=>({ type:'arte', time:x.time, x })),
       ].sort((a,b)=>a.time.localeCompare(b.time));
       if(isFullSlotDisplayDay(timetableTeacherId, dateStr)){
         // 이미 실제 일정이 시작하는 정각은 그 내용 그대로 보여주고, 그 일정이 다음
@@ -1636,10 +1750,11 @@ function renderTimetable(root){
           });
         });
         const fillerSlots = (teacherHasRules(timetableTeacherId) ? workRangeOn(timetableTeacherId, dateStr).hours.filter(h=>h%1===0) : FULL_SLOT_DISPLAY_HOURS)
-          .filter(h=>!actualStartHours.has(h))
+          .filter(h=>!actualStartHours.has(h) && !(isDualT(timetableTeacherId) && !continuationByHour.has(h) && ['booked','blocked'].includes(slotStatus(timetableTeacherId, dateStr, h))))
           .map(h=>{
             const owner = continuationByHour.get(h);
             if(owner){
+              if(owner.type==='arte') return { type:'arte', time:`${String(h).padStart(2,'0')}:00`, x:owner.x, cont:true };
               return { type: owner.type==='block' ? 'block-continuation' : 'continuation', time:`${String(h).padStart(2,'0')}:00`, item: owner };
             }
             return { type:'empty', time:`${String(h).padStart(2,'0')}:00` };
@@ -1649,6 +1764,7 @@ function renderTimetable(root){
       html += `<div class="cal-cell ${isToday?'today':''}">
         <div class="cal-daynum ${dayLabelClass}" ${holiday?`title="${holiday}"`:''}>${dayNum} (${dayNames[dow]})${holiday?` <span class="holiday-tag">${holiday}</span>`:''}${closureOn(dateStr,timetableTeacherId)?` <span class="closed-tag">휴원 · ${escapeHtml(closureOn(dateStr,timetableTeacherId).name)}</span>`:''}</div>
         ${combined.map(item=>{
+          if(item.type==='arte') return `<div class="tt-cell arte-cell" title="아르떼 수업 (아르떼에서 관리)">${item.time} 🗣️ 아르떼${item.cont?' (계속)':''}</div>`;
           if(item.type==='empty'){
             return `<div class="tt-cell empty-slot">${item.time} 가능</div>`;
           }
@@ -1702,6 +1818,7 @@ function studentDetailSummaryHtml(student){
   const d = student.detail || {}, g = {male:'남',female:'여'}[student.gender];
   const rows = [ ['과목', subjectLabelsFull(student)], ['성별', g], ...STUDENT_DETAIL_FIELDS.map(f=>[f.label, String(d[f.key]||'').trim()]) ].filter(x=>x[1] && x[1]!=='-');
   const empty = !STUDENT_DETAIL_FIELDS.some(f=>String(d[f.key]||'').trim());
+  (student.subjectLog||[]).slice(-3).forEach(x=> rows.push(['과목 변경', `${x.date.slice(5).replace('-','/')} ${x.from} → ${x.to}`]));
   return '<dl class="sdl">'+rows.map(([k,v])=>`<dt>📍 ${k}</dt><dd>${escapeHtml(v)}</dd>`).join('')+'</dl>' + (empty ? '<div class="muted">아직 입력된 상세정보가 없어요.</div>' : '');
 }
 function openSessionQuickView(id){
@@ -1723,6 +1840,7 @@ function openSessionQuickView(id){
     <div class="actions-cell">${actionButtonsHTML(s)}</div>
     <div class="divider"></div>
     ${noteHtml}
+    ${student ? tkBoxHtml(student, tkBlk(s.round)).replace('이번 4회','이 수업이 든 4회') : ''}
     <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:8px"><b>학생 정보</b>${currentRole==='admin' && student ? '<button class="btn small secondary" id="qvDetail" type="button">✏️ 상세정보 작성/수정</button>' : ''}</div>
     ${studentDetailSummaryHtml(student)}
     <div class="row" style="justify-content:flex-end; margin-top:14px">
@@ -1731,6 +1849,7 @@ function openSessionQuickView(id){
   `;
   backdrop.classList.add('show');
   document.getElementById('mCancel').onclick = ()=> backdrop.classList.remove('show');
+  bindTk(body, ()=>openSessionQuickView(id));
   const qd = document.getElementById('qvDetail'); if(qd) qd.onclick = ()=> openStudentDetailModal(s.studentId);
   body.querySelectorAll('[data-action]').forEach(btn=>{
     btn.onclick = ()=>{
@@ -1803,6 +1922,26 @@ function renderSessionRow(s){
     <td><span class="badge ${cls}">${label}</span></td>
     <td class="actions-cell">${actionButtonsHTML(s)}</td>
   </tr>`;
+}
+
+// 🎟 보강권·딜레이권 (4회마다 하나씩)
+function tkCellHtml(st){ const b=tkCur(data,st,todayStr()); if(b===null) return '<span class="muted">-</span>'; return `<button class="tk-mini" data-tk-open="${st.id}" type="button" title="${tkRange(data,st,b).rounds}">${['mk','dl'].map(k=>{ const n=tkUses(st,b,k).length; return `<span class="${n>1?'over':n?'used':''}">${k==='mk'?'보강':'딜레이'} ${n>1?n+'번 씀':n?'씀':'남음'}</span>`; }).join('')}</button>`; }
+function tkBoxHtml(st, blk){ const g=tkRange(data,st,blk); return `<div class="tk-box"><div class="tk-h"><b>🎟 이번 4회 <span class="muted">(${g.rounds}${g.dates?' · '+g.dates:''})</span></b>${currentRole==='admin'?`<button class="btn small secondary" type="button" data-tk-open="${st.id}">지난 기록</button>`:''}</div>${tkRowsHtml(st,blk)}</div>`; }
+function tkRowsHtml(st, blk){ return ['mk','dl'].map(k=>{ const u=tkUses(st,blk,k); return `<div class="tk-r ${u.length>1?'over':u.length?'used':''}"><b>${TK[k]}</b><span>${u.length?`${u.length>1?u.length+'번 썼어요':'썼어요'} <small>${u.map(tkWhen).join(', ')}</small>`:'남아 있어요'}</span>${currentRole==='admin'?`<span class="tk-b">${u.length?`<button class="btn small secondary" type="button" data-tk-del="${st.id}|${blk}|${k}">되돌리기</button>`:`<button class="btn small" type="button" data-tk-use="${st.id}|${blk}|${k}">썼음으로 표시</button>`}</span>`:''}</div>`; }).join(''); }
+function bindTk(root, redraw){
+  root.querySelectorAll('[data-tk-open]').forEach(b=> b.onclick=e=>{ e.stopPropagation(); document.getElementById('modalBackdrop').classList.remove('show'); openTickets(b.dataset.tkOpen); });
+  if(currentRole!=='admin') return;
+  root.querySelectorAll('[data-tk-use],[data-tk-del]').forEach(b=> b.onclick=()=>{ const use=!!b.dataset.tkUse, [id,blk,k]=(b.dataset.tkUse||b.dataset.tkDel).split('|'), st=data.students.find(x=>x.id===id); if(!st) return;
+    if(use) tkAdd(st,k,+blk,{ by:'admin' }); else { const L=tkUses(st,+blk,k), last=L[L.length-1]; st.tickets=st.tickets.filter(x=>x!==last); }
+    saveData(); toast(`${st.name} ${TK[k]}을 ${use?'썼음으로 표시했어요.':'되돌렸어요.'}`); redraw(); });
+}
+function openTickets(id){
+  const st=data.students.find(x=>x.id===id); if(!st) return; const cur=tkCur(data,st,todayStr());
+  const blks=[...new Set([...(cur===null?[]:Array.from({length:Math.min(cur+1,12)},(_,i)=>cur-i)), ...(st.tickets||[]).map(x=>x.blk)])].sort((a,b)=>b-a);
+  const bd=bigModal(`<h4 style="margin:0 0 4px">🎟 ${escapeHtml(st.name)} · 보강권 · 딜레이권</h4><div class="muted" style="margin-bottom:10px">4회마다 하나씩 생겨요. ${subjectLabelsFull(st)}</div>
+    <div class="tk-hist">${blks.map(b=>{ const g=tkRange(data,st,b); return `<div class="tk-box ${b===cur?'cur':''}"><div class="tk-h"><b>${b===cur?'이번 4회 ':b>cur?'다음 4회 ':''}<span class="muted">${g.rounds}${g.dates?' · '+g.dates:''}</span></b></div>${tkRowsHtml(st,b)}</div>`; }).join('')||'<div class="empty">등록된 수업이 없어요.</div>'}</div>
+    <div class="row" style="justify-content:flex-end; margin-top:12px"><button class="btn" id="tkX">닫기</button></div>`);
+  bd.querySelector('#tkX').onclick=()=>{ closeBig(); render(); }; bindTk(bd, ()=>openTickets(id));
 }
 
 function renderBlockRow(b, dateStr){
@@ -1929,6 +2068,7 @@ function openEditModal(session){
     <div class="field"><label>날짜</label><input type="date" id="editDate" value="${session.date}"></div>
     <div class="field"><label>시간</label><input type="time" id="editTime" value="${session.time}"></div>
     <div class="field"><label>수업시간(분)</label><input type="number" id="editDuration" min="10" step="5" value="${session.duration||50}" style="width:90px"></div>
+    ${editStudent ? `<label class="tk-chk"><input type="checkbox" id="editTk" checked> 🎟 보강권 쓰기 <small>${(u=> u.length ? `⚠️ 이 4회에 이미 썼어요 (${u.map(tkWhen).join(', ')})` : '이 4회에 아직 안 썼어요')(tkUses(editStudent, tkBlk(session.round), 'mk'))} · 학원·강사 사정이거나 잘못 넣은 걸 고치는 거면 체크를 빼주세요</small></label>` : ''}
     <div id="editWarn" class="warning-box"></div>
     <div class="row" style="justify-content:flex-end">
       <button class="btn secondary" id="mCancel">취소</button>
@@ -1956,7 +2096,9 @@ function openEditModal(session){
       변경 후: <b>${teacherName(session.teacherId)} 강사 · ${fmtDate(newDate)} ${newTime} (${newDuration}분)</b><br><br>
       로 변경하시겠습니까? 변경 후에는 학생에게 새 시간을 꼭 안내해주세요.
     `;
-    openConfirmActionModal(confirmMsg, '변경 확정', ()=>{
+    const useTk = editStudent && document.getElementById('editTk').checked && (newDate!==session.date || newTime!==session.time);
+    openConfirmActionModal(confirmMsg + (useTk ? `<br><br>🎟 보강권을 써요${tkUses(editStudent, tkBlk(session.round), 'mk').length?' <b>(이미 쓴 4회예요!)</b>':''}` : ''), '변경 확정', ()=>{
+      if(useTk) tkAdd(editStudent, 'mk', tkBlk(session.round), { date:session.date, to:newDate, by:'admin' });
       session.date = newDate; session.time = newTime; session.duration = newDuration;
       // 날짜/시간이 바뀌면 학생에게 새 시간을 안내해야 하니, 안내 완료로 표시할 때까지
       // 파란색으로 표시돼요 (스피치 링크와 동일한 방식).
@@ -2238,7 +2380,7 @@ function updateStudentListResults(){
     html = `<div class="empty">"${studentSearchQuery}" 학생을 찾을 수 없어요.</div>`;
   } else {
     html = `<table><thead><tr>
-      <th>이름</th><th>담당강사</th><th>과목</th><th>결제주기</th><th>다음 결제일</th><th>등록한 수업시간</th><th>관리</th>
+      <th>이름</th><th>담당강사</th><th>과목</th><th>결제주기</th><th>다음 결제일</th><th>이번 4회</th><th>등록한 수업시간</th><th>관리</th>
     </tr></thead><tbody>`;
     filteredStudents.forEach(s=>{
       const hasDetail = s.detail && Object.values(s.detail).some(v=>v && v.trim());
@@ -2254,6 +2396,7 @@ function updateStudentListResults(){
         <td>${subjectLabelsFull(s)}</td>
         <td>${s.paymentCycle||4}회</td>
         <td>${dueLabel}</td>
+        <td>${tkCellHtml(s)}</td>
         <td>${studentScheduleSummary(s.id)}</td>
         <td class="actions-cell">
           <button class="btn small secondary" data-edit-student="${s.id}">수정</button>
@@ -2264,6 +2407,7 @@ function updateStudentListResults(){
     html += `</tbody></table>`;
   }
   container.innerHTML = html;
+  bindTk(container, render);
   container.querySelectorAll('[data-view-student]').forEach(btn=>{
     btn.onclick = ()=> openStudentDetailModal(btn.dataset.viewStudent);
   });
@@ -2938,27 +3082,33 @@ const hLabel = h=> `${Math.floor(h)}시${h%1?' 30분':''}`;
 const hourKo = h=>{ const f=Math.floor(h), m=h%1?' 30분':''; return f<12 ? `오전 ${f}시${m}` : (f===12 ? `오후 12시${m}` : `오후 ${f-12}시${m}`); };
 function hoursKo(list){ let out=[], last=null; list.forEach(h=>{ const f=Math.floor(h), am=f<12, n=f<=12?f:f-12, m=h%1?' 30분':''; if(am!==last){ out.push(`${am?'오전':'오후'} ${n}시${m}`); last=am; } else out.push(`${n}시${m}`); }); return out.join(' '); }
 const fmtMD = d=>{ const p=parseYMD(d); return `${p.m}월 ${p.d}일`; };
-const activeTeachers = ()=> data.teachers.filter(t=>!noAvail(t.id));
-const teacherHasRules = t=> (data.workRules||[]).some(r=>r.teacherId===t);
+const activeTeachers = ()=> data.teachers.slice();
+// 이지원 선생님은 아르떼에 근무시간이 있고, 아르떼를 제대로 읽었을 때만 가능시간을 보여줘요
+const arteAvail = t=>{ const a = arteOf(data, t); return !!a && !arteErr && a.rules.length>0; };
+const rulesFor = t=>{ const a = arteOf(data, t); return a ? (arteAvail(t) ? a.rules : []) : (data.workRules||[]).filter(r=>r.teacherId===t); };
+const teacherHasRules = t=> rulesFor(t).length>0;
 
 // 그날 근무(수업 가능) 시각 목록. 특정 날짜 설정 > 휴무·기간 > 매주 순서로 봐요.
 function workRangeOn(t, date){
-  const dow = weekdayOf(date), mine = (data.workRules||[]).filter(r=>r.teacherId===t);
+  const dow = weekdayOf(date), mine = rulesFor(t);
   const span = r=> Array.from({length:Math.max(0,Math.ceil(r.endH-r.startH))},(_,i)=>r.startH+i);
   const dy = mine.filter(r=>r.mode==='day' && r.date===date);
   if(dy.length) return { hours:[...new Set(dy.flatMap(r=>r.hours||[]))].sort((x,y)=>x-y), ranges:[] };
   const sp = mine.filter(r=>(r.mode==='range'||r.mode==='off') && date>=r.startDate && date<=r.endDate);
   if(sp.length){ const r=sp[sp.length-1]; return r.mode==='off'?null:{ hours:span(r), ranges:[[r.startH,r.endH]] }; }
   const wk = mine.filter(r=>r.mode==='weekly' && r.weekdays.includes(dow) && date>=r.startDate && (!r.endDate||date<=r.endDate));
-  if(!wk.length) return null; const r=wk[wk.length-1]; return { hours:span(r), ranges:[[r.startH,r.endH]] };
+  if(!wk.length) return null; if(isDualT(t)) return arteWeekly(wk); const r=wk[wk.length-1]; return { hours:span(r), ranges:[[r.startH,r.endH]] };
 }
 // 근무시간 안인지: 매주 11~21시면 19시 30분 시작(20시 20분 끝)도 안으로 봐요
 const inWork = (r,h)=> !!r && ((r.ranges||[]).length ? r.ranges.some(([a,b])=> h>=a && h+avDur/60<=b+1e-6) : r.hours.includes(h) && (avDur<=60 || r.hours.includes(h+1)));
 let _ix = { sig:null, booked:null, holds:null }, avDur = 50;
-const NO_AVAIL = ['이지원'];   // 가능시간을 아르떼에서 보는 선생님
-const noAvail = id=>{ const t=data.teachers.find(x=>x.id===id); return !!t && NO_AVAIL.includes(t.name); };
+const noAvail = id=> false, isDualT = id=> !!arteOf(data, id);   // 아르떼 수업도 하는 선생님
 const ov = (a,ad,b,bd)=> a < b+bd/60-1e-6 && b < a+ad/60-1e-6;
-const availKo=(t,d,h)=>hoursKo(h), isDualT=()=>false, repDate=(t,g)=>g.start;
+// 아르떼와 같은 모양: 오후 1시 2시 🗣️(4시) 5시 🎬(6시) — 괄호 안은 이미 있는 수업
+function classesOn(t,d){ const a=arteOf(data,t); return [...(ix().booked.get(t+'|'+d)||[]).map(x=>({ h:x.h, k:x.arte?'🗣️':'🎬' }))].sort((x,y)=>x.h-y.h); }
+function repDate(t,g){ if(!isDualT(t)) return g.start; let d=g.start; const end=g.ongoing?addDays(g.start,7*26):g.last; while(d<=end){ if(classesOn(t,d).length) return d; d=addDays(d,7); } return g.start; }
+function availKo(t,d,hours){ if(!isDualT(t)) return hoursKo(hours);
+  let last=null; return [...hours.map(h=>({h,free:1})), ...classesOn(t,d)].sort((a,b)=>a.h-b.h).map(x=>{ const f=Math.floor(x.h), am=f<12, n=f<=12?f:f-12, mm=Math.round((x.h-f)*60), m=mm?` ${mm}분`:''; if(!x.free) return `${x.k}(${n}시${m})`; const r=(am!==last?(am?'오전 ':'오후 '):'')+`${n}시${m}`; last=am; return r; }).join(' '); }
 // 계속 다니는 학생의 자리: 매주 다니던 요일·시간은 만들어 둔 회차가 끝난 뒤에도 '가능'으로 안 올려요 (그만두면 자동으로 풀려요)
 function buildHolds(d, today){
   const by = {}; (d.sessions||[]).forEach(s=>{ if(s.status!=='delayed_moved') (by[s.studentId]=by[s.studentId]||[]).push(s); });
@@ -2976,7 +3126,9 @@ function ix(){
   if(_ix.sig) return _ix;
   const booked = new Map();
   data.sessions.forEach(s=>{ if(s.status==='delayed_moved') return; const k=s.teacherId+'|'+s.date; (booked.get(k)||booked.set(k,[]).get(k)).push({ h:tH(s.time), dur:s.duration||50 }); });
-  _ix = { sig:1, booked, holds: buildHolds(data, todayStr()) }; return _ix;
+  const holds = buildHolds(data, todayStr());
+  data.teachers.forEach(t=>{ const a=arteOf(data,t.id); if(!a) return; a.sess.forEach(x=>{ const k=t.id+'|'+x.date; (booked.get(k)||booked.set(k,[]).get(k)).push({ h:x.h, dur:x.dur, arte:!x.act }); }); holds.push(...a.holds); });
+  _ix = { sig:1, booked, holds }; return _ix;
 }
 const holdHit = (t,date,h)=> ix().holds.find(x=> x.t===t && x.dow===weekdayOf(date) && date>x.after && ov(tH(x.time),x.dur,h,avDur)) || null;
 function hourBooked(t, date, h){
@@ -2991,7 +3143,7 @@ function slotStatus(t, date, h){
   const r = workRangeOn(t, date);
   if(!inWork(r,h)) return 'out';
   if(hourBooked(t,date,h)) return 'booked';
-  if(hourBlocked(t,date,h)) return 'blocked';
+  if(hourBlocked(t,date,h) || arteBlocked(arteOf(data,t),date,h,avDur)) return 'blocked';
   if(holdHit(t,date,h)) return 'hold';
   return 'open';
 }
@@ -3047,7 +3199,7 @@ function renderAvail(root){
   const bindDur = ()=> root.querySelectorAll('[data-dur]').forEach(b=> b.onclick=()=>{ avDur=+b.dataset.dur; render(); });
   const inBranch = ()=> true;
   const list = isAdmin ? activeTeachers().filter(inBranch) : data.teachers.filter(t=>t.id===currentRole);
-  if(isAdmin && (!availTeacher || !list.find(t=>t.id===availTeacher))) availTeacher = list[0] ? list[0].id : null;
+  if(isAdmin && (!availTeacher || isDualT(availTeacher) || !list.find(t=>t.id===availTeacher))) availTeacher = (list.find(t=>!isDualT(t.id))||{}).id || null;
   if(!isAdmin) availTeacher = currentRole;
 
   let html = '';
@@ -3094,16 +3246,17 @@ function renderAvail(root){
     return;
   }
   html += durs + `<div class="ov-grid">${list.map(t=>{
+    if(isDualT(t.id) && !arteAvail(t.id)) return `<div class="ov-card"><div class="ov-head"><b>${escapeHtml(t.name)}</b><span class="arte-tag">아르떼 연동</span></div><div class="muted">${arteErr?'아르떼 일정을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.':'아르떼 시범판 스케줄 매니저에 근무시간이 없어요. 거기서 넣으면 여기에 자동으로 나와요.'}</div></div>`;
     if(!teacherHasRules(t.id)) return `<div class="ov-card"><div class="ov-head"><b>${escapeHtml(t.name)}</b>${isAdmin?`<button class="btn small secondary" data-at="${t.id}">시간 설정</button>`:''}</div><div class="muted">아직 근무시간이 없어요. ${isAdmin?'"시간 설정"에서 넣어주세요.':''}</div></div>`;
     const a = computeAvailability(t.id), od = Object.keys(a.oneOff).sort();
     return `<div class="ov-card ${t.id===availTeacher&&isAdmin?'sel':''}">
-      <div class="ov-head"><b>${escapeHtml(t.name)}</b><span><button class="btn small secondary" data-copy="${t.id}">카톡 복사</button>${isAdmin?` <button class="btn small ${t.id===availTeacher?'':'secondary'}" data-at="${t.id}">시간 설정</button>`:''}</span></div>
-      <div class="ov-sec">고정 가능 시간</div>${a.fixedLines.length ? a.fixedLines.map(g=>`<div class="ov-line">${fixedHtml(g)}</div>`).join('') : '<div class="ov-none">없음</div>'}
+      <div class="ov-head"><b>${escapeHtml(t.name)}${isDualT(t.id)?' <span class="arte-tag">아르떼 연동</span>':''}</b><span><button class="btn small secondary" data-copy="${t.id}">카톡 복사</button>${isAdmin && !isDualT(t.id)?` <button class="btn small ${t.id===availTeacher?'':'secondary'}" data-at="${t.id}">시간 설정</button>`:''}</span></div>
+      ${isDualT(t.id)?'<div class="muted" style="font-size:12px">🗣️ 아르떼 수업 · 🎬 에이블 수업 · 근무시간은 아르떼에서 바꿔요</div>':''}<div class="ov-sec">고정 가능 시간</div>${a.fixedLines.length ? a.fixedLines.map(g=>`<div class="ov-line">${fixedHtml(g)}</div>`).join('') : '<div class="ov-none">없음</div>'}
       <div class="ov-sec">하루 가능 시간 (8주)</div>${od.length ? od.map(d=>`<div class="ov-line">${fmtMD(d)} ${DAYN[weekdayOf(d)]} ${availKo(t.id,d,a.oneOff[d])}</div>`).join('') : '<div class="ov-none">없음</div>'}
     </div>`; }).join('') || '<div class="empty">강사가 없어요. 강사 관리에서 먼저 등록해주세요.</div>'}</div>
-    <div class="note">고정: 같은 요일·시간이 10주 이상 매주 비어 있을 때 (반년 앞까지 확인 · 끝까지 계속 비면 6주부터) · 딱 한 주만 막히면 (○월 ○일 제외) · 근무시간에서 쉬는시간과 예약된 수업을 뺀 시간만 '가능'이에요. 매주 다니는 학생 자리는 만들어 둔 회차가 끝나도 가능시간으로 안 떠요.${data.teachers.some(t=>noAvail(t.id))?'<br>이지원 선생님 가능시간은 아르떼 스케줄 매니저에서 봐요.':''}</div>`;
+    <div class="note">고정: 같은 요일·시간이 10주 이상 매주 비어 있을 때 (반년 앞까지 확인 · 끝까지 계속 비면 6주부터) · 딱 한 주만 막히면 (○월 ○일 제외) · 근무시간에서 쉬는시간과 예약된 수업을 뺀 시간만 '가능'이에요. 매주 다니는 학생 자리는 만들어 둔 회차가 끝나도 가능시간으로 안 떠요.${data.teachers.some(t=>isDualT(t.id))?'<br>이지원 선생님은 아르떼 근무시간에서 아르떼 수업(기존·시범판)과 에이블 수업을 모두 뺀 시간이에요.':''}</div>`;
 
-  const others = activeTeachers().filter(inBranch);
+  const others = activeTeachers().filter(t=>inBranch(t) && !isDualT(t.id));
   if(isAdmin && availTeacher){
     const t = data.teachers.find(x=>x.id===availTeacher);
     const rules = data.workRules.filter(r=>r.teacherId===availTeacher);
