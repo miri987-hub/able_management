@@ -843,10 +843,10 @@ var render = function(){
   if(scope==='mine') list = list.filter(isMine);
   if(scope==='pending') list = list.filter(c=>recipients(c).some(t=>t!=='admin' && !c.confirms[t]));
   if(section!=='all') list = list.filter(c=>inSec(c,section));
-  if(query) list = list.filter(c=>(c.student||'').includes(query)).reverse();
+  if(query) list = list.filter(c=>(c.student||'').includes(query));   // 검색해도 전체처럼 최신순
 
   document.getElementById('studentBanner').innerHTML = query
-    ? `<div class="student-banner"><span><b>${esc(query)}</b> 학생 기록 ${list.length}건 · 오래된 순</span><button class="btn secondary tiny" id="bannerClear">닫기</button></div>` : '';
+    ? `<div class="student-banner"><span><b>${esc(query)}</b> 학생 기록 ${list.length}건 · 최신순</span><button class="btn secondary tiny" id="bannerClear">닫기</button></div>` : '';
   if(query) document.getElementById('bannerClear').onclick=()=>{ query=''; render(); };
 
   const feed = document.getElementById('feed');
