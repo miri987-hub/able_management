@@ -392,6 +392,7 @@
   .rm-r{font-size:14.5px; line-height:1.9;} .rm-r b{color:#23315F;} .rm-r.b b{color:#8F6410;} .rm-r u{text-decoration:none; color:var(--red); font-weight:800; font-size:12.5px;} .rm-r button{border:0; background:none; color:var(--red); font:inherit; font-size:12.5px; text-decoration:underline; cursor:pointer; padding:4px;}
   .rm-n{font-size:13.5px; color:var(--ink-soft);} .rm-x{color:var(--red); font-size:13.5px; font-weight:700;}
   .rm-fm{white-space:normal;} .rm-fm label{display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:10px; flex:1;} .rm-fm input,.rm-fm select{display:block; width:100%; margin-top:4px; border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; font-size:16px; color:var(--ink); background:#fff;} .rm-fm > div:not([id]){display:flex; gap:10px;} .rm-day{background:#F1F3F8; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6;} .rm-er{color:var(--red); font-weight:700; font-size:13.5px; min-height:20px; margin-top:8px;} .rm-fm p{display:flex; gap:8px; justify-content:flex-end; margin:8px 0 0 !important;}
+  .rm-by{font-size:12px; color:#5B6275;}
   .ext{font-size:14px; line-height:1.6;} .ext .q{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:10px 0;} .ext .q input{width:84px; border:1px solid var(--line); border-radius:8px; padding:9px; font:inherit; font-size:16px; font-weight:800; text-align:center;} .ext .q button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer;} .ext .r{background:#fff; border-radius:12px; padding:11px 13px;} .ext .sk{color:#9A6C1C; font-size:12.5px; margin-top:5px;}
   .cx-from{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0;} .cx-from b{display:block; margin-bottom:6px;} .cx-from input{border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; font-size:14px;} .cx-scroll{max-height:300px; overflow:auto;}
   .pushes{position:fixed; top:10px; right:10px; z-index:80; width:min(320px,calc(100vw - 20px)); pointer-events:none;} .pushes div{background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 8px 26px rgba(0,0,0,.18); padding:9px 12px; margin-bottom:6px; font-size:12.5px; line-height:1.45;} .pushes small{color:var(--ink-soft); display:block;}
@@ -752,6 +753,7 @@ let cards = [];
 // =================== 상태 ===================
 const LINK_T = new URLSearchParams(location.search).get('teacher');
 let viewer = LINK_T || 'admin';
+const isPend = c=> recipients(c).some(t=>t!=='admin' && !c.confirms[t]);
 const inSec = (c,id)=> id==='pi' ? c.type==='pay'||c.type==='info' : c.type===id;
 let scope = LINK_T ? 'mine' : 'all', section = 'all', query = '';
 let openCm = {}, openHist = {};
@@ -808,7 +810,7 @@ var render = function(){
   document.getElementById('previewBar').innerHTML = (!isAdmin() && previewing)
     ? `<div class="previewbar">👀 <b>${TEACHERS[viewer]} 강사</b> 화면을 미리 보는 중 <button class="btn tiny" id="backAdmin">← 관리자 화면으로</button></div>` : '';
   const ba=document.getElementById('backAdmin'); if(ba) ba.onclick=()=>{ viewer='admin'; previewing=false; scope='all'; query=''; render(); window.scrollTo(0,0); };
-  const evs = events.filter(e=>{ const c=cards.find(x=>x.id===e.cardId); return c && (c.branch||'daegu')===curBranch(); });
+  const evs = events.filter(e=>{ if(e.type==='room') return true; const c=cards.find(x=>x.id===e.cardId); return c && (c.branch||'daegu')===curBranch(); });
   const unread = isAdmin() ? evs.filter(e=>!e.seen).length : cards.filter(isUnread).length;
   const dot = document.getElementById('bellDot'); dot.style.display = unread?'':'none'; dot.textContent = unread;
 
@@ -825,12 +827,12 @@ var render = function(){
     seg.innerHTML = `<button class="${scope==='mine'?'active':''}" data-scope="mine">내 것${unread?`<span class="cnt">· 새 ${unread}</span>`:''}</button>
       <button class="${scope==='all'?'active':''}" data-scope="all">전체</button>`;
   }
-  seg.querySelectorAll('button').forEach(b=> b.onclick=()=>{ scope=b.dataset.scope; render(); });
+  seg.querySelectorAll('button').forEach(b=> b.onclick=()=>{ scope=b.dataset.scope; section='all'; render(); });   // 위쪽 숫자는 모든 글 기준이라 항상 '전체'부터 보여줘요
 
   const secs = [['all','전체'],['book','예약'],['pi','결제·일정·안내']].concat(isAdmin()?[['avail','가능시간']]:[], [['room','연습실 사용 (보컬실)']]);
   if(!isAdmin() && section==='avail') section='all';
   document.getElementById('chips').innerHTML = secs.map(([id,l])=>{
-    const n = id==='all'?0:cards.filter(c=>inSec(c,id) && isUnread(c)).length;
+    const n = id==='all'?0:cards.filter(c=>inSec(c,id) && (scope==='pending' ? visible(c) && isPend(c) : isUnread(c))).length;
     return `<button class="chip ${section===id?'active':''}" data-sec="${id}">${l}${n?`<span class="n">${n}</span>`:''}</button>`;
   }).join('');
   document.querySelectorAll('[data-sec]').forEach(b=> b.onclick=()=>{ if(b.dataset.sec==='avail'||b.dataset.sec==='room'){ spTab=b.dataset.sec; mobileView='sched'; render(); window.scrollTo(0,0); return; } section=b.dataset.sec; render(); });
@@ -842,7 +844,7 @@ var render = function(){
   let list = cards.filter(visible).sort((a,b)=>b.at.localeCompare(a.at));
   if(scope==='mine') list = list.filter(isMine);
   if(scope==='pending') list = list.filter(c=>recipients(c).some(t=>t!=='admin' && !c.confirms[t]));
-  if(section!=='all') list = list.filter(c=>inSec(c,section));
+  const allSec = list; if(section!=='all') list = list.filter(c=>inSec(c,section));
   if(query) list = list.filter(c=>(c.student||'').includes(query));   // 검색해도 전체처럼 최신순
 
   document.getElementById('studentBanner').innerHTML = query
@@ -858,7 +860,9 @@ var render = function(){
       ${months.map(m=>{ const n=allPays.filter(c=>payMonth(c)===m && copyable(c)).length, x=allPays.filter(c=>payMonth(c)===m && !copyable(c)).length;
         return `<button class="btn tiny" data-month="${m}">📋 ${m}월 전체 복사 <span style="opacity:.8">${n}건${x?` · 제외 ${x}`:''}</span></button>`; }).join('')}
       <label class="chkline" style="margin:0 0 0 auto"><input type="checkbox" id="xlHead"> 제목줄 포함</label></div>` : '';
-  if(!list.length) feed.innerHTML = `<div class="empty">해당하는 내용이 없어요.</div>`;
+  if(!list.length){ const other = query ? 0 : allSec.length;
+    feed.innerHTML = `<div class="empty">${scope==='pending' && !other ? '강사님들이 모두 확인했어요.' : '해당하는 내용이 없어요.'}${other?`<br>다른 칸에는 <b>${other}건</b> 있어요.<br><button class="btn secondary" id="seeAll" style="margin-top:10px">전체 보기</button>`:''}</div>`;
+    const sa=document.getElementById('seeAll'); if(sa) sa.onclick=()=>{ section='all'; render(); }; }
   else {
     let html='', last='';
     list.forEach(c=>{ const d=dayLabel(c.at); if(d!==last){ html+=`<div class="day-div"><span>${d}</span></div>`; last=d; } html+=cardHtml(c); });
@@ -1350,11 +1354,12 @@ const roomT = h=>{ const m=Math.round(h*60); return `${Math.floor(m/60)}:${Strin
 const roomNim = n=> /님$/.test(n) ? n : n+'님';
 const roomHit = (a,b)=> a.s < b.e-1e-6 && b.s < a.e-1e-6;
 // get(날짜) → [{ kind:'수업'|'예약', s, e, name, id }]
-function roomHtml(start, today, get, E, canEdit){
+// canEdit: 예약 넣기, canDel(x): 이 예약을 취소할 수 있는지, by(x): 누가 예약했는지
+function roomHtml(start, today, get, E, canEdit, canDel, by){
   const pct=h=>Math.max(0,Math.min(100,(h-ROOM_OPEN)/(ROOM_CLOSE-ROOM_OPEN)*100));
   const ticks=[11,13,15,17,19,21].map(h=>`<span style="left:${pct(h)}%">${h}시</span>`).join('');
   return `<div class="rm-key"><span><i class="k1"></i>보컬수업</span><span><i class="k2"></i>연습실예약</span><span><i class="k3"></i>비어 있음</span></div>` + Array.from({length:7},(_,i)=>addDays(start,i)).map(d=>{ const p=parseYMD(d), L=get(d).sort((a,b)=>a.s-b.s), cl=closureOn(d);
-    const rows=L.map(x=>{ const bad=L.some(y=>y!==x && (x.kind==='예약'||y.kind==='예약') && roomHit(x,y)); return `<div class="rm-r ${x.kind==='예약'?'b':''}"><b>*${x.kind==='예약'?'연습실예약':'보컬수업'}</b> : ${roomT(x.s)}~${roomT(x.e)} (${E(roomNim(x.name))})${bad?' <u>시간이 겹쳐요</u>':''}${x.kind==='예약'&&canEdit&&d>=today?` <button type="button" data-rdel="${E(x.id)}">예약 취소</button>`:''}</div>`; }).join('');
+    const rows=L.map(x=>{ const bad=L.some(y=>y!==x && (x.kind==='예약'||y.kind==='예약') && roomHit(x,y)); return `<div class="rm-r ${x.kind==='예약'?'b':''}"><b>*${x.kind==='예약'?'연습실예약':'보컬수업'}</b> : ${roomT(x.s)}~${roomT(x.e)} (${E(roomNim(x.name))})${bad?' <u>시간이 겹쳐요</u>':''}${x.kind==='예약'&&by&&by(x)?` <span class="rm-by">${E(by(x))}</span>`:''}${x.kind==='예약'&&(canDel?canDel(x):canEdit)&&d>=today?` <button type="button" data-rdel="${E(x.id)}">예약 취소</button>`:''}</div>`; }).join('');
     return `<div class="rm-d ${d===today?'today':''} ${d<today?'past':''}"><div class="rm-h"><b>${p.m}/${p.d} (${DAYN[weekdayOf(d)]})</b>${d===today?'<span>오늘</span>':''}${canEdit&&d>=today&&!cl?`<button type="button" data-radd="${d}">+ 예약</button>`:''}</div>
       ${cl?`<div class="rm-x">휴원 · ${E(cl.name)}</div>`:`<div class="rm-bar">${L.map(x=>`<i class="${x.kind==='예약'?'b':''}" style="left:${pct(x.s)}%;width:${Math.max(0,pct(x.e)-pct(x.s))}%"></i>`).join('')}</div><div class="rm-t">${ticks}</div>`}${rows||(cl?'':'<div class="rm-n">하루 종일 비어 있어요</div>')}</div>`; }).join('');
 }
@@ -1379,13 +1384,24 @@ function bindRoomForm(today, get, E, close, save){
 }
 let roomStart = null;
 const roomList = d=> sessions.filter(s=>!s.arte && s.date===d && s.st!=='noshow').map(s=>({s,st:stuOf(s.studentId)})).filter(o=>o.st && (o.st.subjects||[]).some(x=>VOCAL_IDS.includes(x))).map(({s,st})=>({ kind:'수업', id:s.id, s:tH(s.time), e:tH(s.time)+s.dur/60, name:st.name }))
-  .concat(((schedData||{}).roomBookings||[]).filter(b=>b.date===d).map(b=>({ kind:'예약', id:b.id, s:b.s, e:b.e, name:b.name })));
-const roomPanel = ()=>{ roomStart = roomStart||startOfWeek(TODAY); return `<div class="panel"><div class="rm-nav"><h3>연습실 사용 (보컬실)</h3><div class="monthnav"><button class="btn secondary tiny" data-rw="-7">◀ 지난주</button><button class="btn secondary tiny" data-rw="0">이번 주</button><button class="btn secondary tiny" data-rw="7">다음 주 ▶</button></div></div>${roomHtml(roomStart, TODAY, roomList, esc, isAdmin())}</div>`; };
+  .concat(((schedData||{}).roomBookings||[]).filter(b=>b.date===d).map(b=>({ kind:'예약', id:b.id, s:b.s, e:b.e, name:b.name, by:b.by })));
+const roomPanel = ()=>{ roomStart = roomStart||startOfWeek(TODAY); return `<div class="panel"><div class="rm-nav"><h3>연습실 사용 (보컬실)</h3><div class="monthnav"><button class="btn secondary tiny" data-rw="-7">◀ 지난주</button><button class="btn secondary tiny" data-rw="0">이번 주</button><button class="btn secondary tiny" data-rw="7">다음 주 ▶</button></div></div>${roomHtml(roomStart, TODAY, roomList, esc, true, x=> isAdmin() || x.by===viewer, x=> x.by && x.by!=='admin' && PEOPLE[x.by] ? `· ${PEOPLE[x.by]} 선생님 예약` : '')}</div>`; };
+// 알림 받는 사람: 운영팀 + 그 학생 담당 선생님 (방금 한 사람은 빼고)
+function roomNotify(b, cancel){
+  const nm = String(b.name).replace(/님$/,'').trim(), D = schedData||{}, ids = new Set(['admin']);
+  (D.students||[]).filter(s=>!s.deleted && s.name===nm).forEach(s=>{ const L=(D.sessions||[]).filter(x=>x.studentId===s.id && x.status!=='delayed_moved' && x.date>=TODAY).map(x=>x.teacherId); (L.length?L:[s.teacherId]).forEach(t=>{ if(ALL_TEACHERS[t]) ids.add(t); }); });
+  if(cancel && b.by && b.by!=='admin' && ALL_TEACHERS[b.by]) ids.add(b.by);
+  const when = `${fmtSD(b.date)} ${roomT(b.s)}~${roomT(b.e)}`;
+  if(!isAdmin()){ const n=new Date(); events.unshift({ id:nid('e'), at:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${String(n.getMinutes()).padStart(2,'0')}`, who:viewer, type:'room', text:`${cancel?'연습실 예약을 취소했어요':'연습실을 예약했어요'} · ${when} (${roomNim(b.name)})`, seen:false }); }
+  sendPush([...ids].filter(t=> t!==viewer || t==='admin').map(to=>({ to, title:`🎹 연습실 예약${cancel?' 취소':''} · ${b.name}`, body:`${when} · ${isAdmin()?'운영팀':PEOPLE[viewer]+' 선생님'}이 ${cancel?'취소했어요':'예약했어요'}`, tag:'room-'+b.id, hash:'#room' })));
+}
+function openRoom(){ spTab='room'; mobileView='sched'; render(); window.scrollTo(0,0); }
 function openRoomForm(date){
   const a=document.getElementById('ask'), close=()=>a.classList.remove('show'); a.innerHTML=`<div>${roomFormHtml(date, ((schedData||{}).students||[]).filter(s=>!s.deleted).map(s=>s.name), esc)}</div>`; a.classList.add('show');
   bindRoomForm(TODAY, roomList, esc, close, async r=>{
-    const ok = await mutateSched(d=>{ d.roomBookings=d.roomBookings||[]; if(d.roomBookings.some(b=>b.date===r.date && roomHit(r,b))){ toast('방금 다른 분이 그 시간을 예약했어요. 다시 골라주세요.'); return false; } d.roomBookings.push({ id:nid('r'), ...r, at:new Date().toISOString() }); return true; });
-    if(ok){ roomStart=startOfWeek(r.date); render(); toast(`${roomNim(r.name)} 연습실 예약을 넣었어요.`); } else render(); return ok; });
+    let nb = null;
+    const ok = await mutateSched(d=>{ d.roomBookings=d.roomBookings||[]; if(d.roomBookings.some(b=>b.date===r.date && roomHit(r,b))){ toast('방금 다른 분이 그 시간을 예약했어요. 다시 골라주세요.'); return false; } nb={ id:nid('r'), ...r, by:viewer, at:new Date().toISOString() }; d.roomBookings.push(nb); return true; });
+    if(ok){ roomNotify(nb); roomStart=startOfWeek(r.date); render(); toast(`${roomNim(r.name)} 연습실 예약을 넣었어요.`); } else render(); return ok; });
 }
 // =================== 스케줄 패널 (관리자) ===================
 function renderSchedPanel(){
@@ -1457,7 +1473,7 @@ function renderSchedPanel(){
     <div class="subtabs"><button data-spv="avail" class="${spTab==='avail'?'active':''}">가능시간</button><button data-spv="cal" class="${spTab==='cal'?'active':''}">시간표</button><button data-spv="room" class="${spTab==='room'?'active':''}">연습실 사용 (보컬실)</button></div>
     ${body}`;
   col.querySelectorAll('[data-radd]').forEach(b=> b.onclick=()=> openRoomForm(b.dataset.radd));
-  col.querySelectorAll('[data-rdel]').forEach(b=> b.onclick=async()=>{ const x=((schedData||{}).roomBookings||[]).find(y=>y.id===b.dataset.rdel); if(!x || !await askOk(`${fmtSD(x.date)} ${roomT(x.s)}~${roomT(x.e)} ${roomNim(x.name)} 연습실 예약을 취소할까요?`,{yes:'예약 취소'})) return; const ok=await mutateSched(d=>{ d.roomBookings=(d.roomBookings||[]).filter(y=>y.id!==x.id); return true; }); if(ok){ render(); toast('연습실 예약을 취소했어요.'); } });
+  col.querySelectorAll('[data-rdel]').forEach(b=> b.onclick=async()=>{ const x=((schedData||{}).roomBookings||[]).find(y=>y.id===b.dataset.rdel); if(!x || !await askOk(`${fmtSD(x.date)} ${roomT(x.s)}~${roomT(x.e)} ${roomNim(x.name)} 연습실 예약을 취소할까요?`,{yes:'예약 취소'})) return; const ok=await mutateSched(d=>{ d.roomBookings=(d.roomBookings||[]).filter(y=>y.id!==x.id); return true; }); if(ok){ roomNotify(x, true); render(); toast('연습실 예약을 취소했어요.'); } });
   col.querySelectorAll('[data-rw]').forEach(b=> b.onclick=()=>{ const n=+b.dataset.rw; roomStart = n ? addDays(roomStart,n) : startOfWeek(TODAY); render(); });
   col.querySelectorAll('[data-memo]').forEach(b=> b.onclick=()=> openStuInfo(b.dataset.memo));
   col.querySelectorAll('[data-dur]').forEach(b=> b.onclick=()=>{ spDur=+b.dataset.dur; render(); });
@@ -2048,13 +2064,14 @@ document.getElementById('backdrop').onclick=e=>{ if(e.target.id==='backdrop') e.
 document.getElementById('search').oninput=e=>{ query=e.target.value.trim(); render(); document.getElementById('search').focus(); };
 document.getElementById('clearSearch').onclick=()=>{ query=''; render(); };
 function drawBell(){
-  const evs = events.filter(e=>{ const c=cards.find(x=>x.id===e.cardId); return c && (c.branch||'daegu')===curBranch(); });
+  const evs = events.filter(e=>{ if(e.type==='room') return true; const c=cards.find(x=>x.id===e.cardId); return c && (c.branch||'daegu')===curBranch(); });
   const bd=document.getElementById('backdrop'), sh=document.getElementById('sheet');
   const y = sh.scrollTop;
   const left = evs.filter(e=>!e.seen).length;
   sh.innerHTML = `<h4>🔔 선생님 활동 알림 <span class="muted" style="font-weight:500">안 봄 ${left}개</span></h4>
     <div class="muted" style="margin:-6px 0 8px">눌러서 확인하면 흰색으로 바뀌어요. 창은 닫히지 않아요.</div>
     ${evs.length ? evs.map((e,i)=>{ const c=cards.find(x=>x.id===e.cardId);
+      if(e.type==='room') return `<div class="ev ${e.seen?'':'new'}" data-ev="${i}"><i style="background:${COLORS[e.who]||'#999'}"></i><div style="flex:1"><b>${esc(PEOPLE[e.who]||'')}</b> 선생님이 ${esc(e.text)}<div class="ev-at">${e.at}${e.seen?' · 확인함':' · <b style="color:var(--accent)">안 봄</b>'}</div></div><button class="btn secondary tiny" data-go="${i}">연습실 보기</button></div>`;
       return `<div class="ev ${e.seen?'':'new'}" data-ev="${i}"><i style="background:${COLORS[e.who]}"></i>
         <div style="flex:1"><b>${PEOPLE[e.who]}</b> 선생님이 <b>${esc(c.student||TYPES[c.type].label)}</b> ${TYPES[c.type].label}에 ${EV_LABEL[e.type]}
         ${e.text?`<div class="ev-t">“${esc(e.text)}”</div>`:''}<div class="ev-at">${e.at}${e.seen?' · 확인함':' · <b style="color:var(--accent)">안 봄</b>'}</div></div>
@@ -2064,7 +2081,7 @@ function drawBell(){
   bd.classList.add('show');
   sh.scrollTop = y;
   sh.querySelectorAll('[data-ev]').forEach(el=> el.onclick=(e)=>{ if(e.target.closest('[data-go]')) return; const ev=evs[+el.dataset.ev]; ev.seen=!ev.seen; drawBell(); render(); bd.classList.add('show'); });
-  sh.querySelectorAll('[data-go]').forEach(btn=> btn.onclick=()=>{ const ev=evs[+btn.dataset.go]; ev.seen=true; const c=cards.find(x=>x.id===ev.cardId); bd.classList.remove('show'); if(c.student){ query=c.student; section='all'; scope='all'; } render(); window.scrollTo(0,0); });
+  sh.querySelectorAll('[data-go]').forEach(btn=> btn.onclick=()=>{ const ev=evs[+btn.dataset.go]; ev.seen=true; if(ev.type==='room'){ bd.classList.remove('show'); openRoom(); return; } const c=cards.find(x=>x.id===ev.cardId); bd.classList.remove('show'); if(c.student){ query=c.student; section='all'; scope='all'; } render(); window.scrollTo(0,0); });
   document.getElementById('evAll').onclick=()=>{ evs.forEach(e=>e.seen=true); drawBell(); render(); bd.classList.add('show'); };
   document.getElementById('evClose').onclick=()=>{ bd.classList.remove('show'); render(); };
 }
@@ -2213,7 +2230,7 @@ async function sendPush(list, opts){
     const subs = (row && row.value && row.value.subs) || [];
     const items = [];
     list.forEach(l=> subs.filter(s=>s.who===l.to && s.endpoint!==skip).forEach(s=> items.push({ sub:{ endpoint:s.endpoint, keys:s.keys },
-      payload:{ title:`[에이블] ${l.title}`, icon:'able-icon-192.png', body:l.body, tag:l.tag||l.cardId||'', url:`able-talk.html${l.to==='admin'?'':'?teacher='+encodeURIComponent(l.to)}${l.cardId?'#card-'+l.cardId:''}` } })));
+      payload:{ title:`[에이블] ${l.title}`, icon:'able-icon-192.png', body:l.body, tag:l.tag||l.cardId||'', url:`able-talk.html${l.to==='admin'?'':'?teacher='+encodeURIComponent(l.to)}${l.cardId?'#card-'+l.cardId:l.hash||''}` } })));
     if(!items.length) return { sent:0, noSubs:true };
     const { data, error } = await sb.functions.invoke('send-push', { body:{ items } });
     if(error){ console.warn('push error', error); return { sent:0, error }; }
@@ -2284,7 +2301,9 @@ async function focusCard(reload){
   setTimeout(()=>{ const el=document.getElementById('card-'+c.id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),2500); } },80);
 }
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('[data-gosched]')){ if(DEMO) parent.postMessage('open:main','*'); else window.open('index.html','able-sched'); return; } if(e.target.closest && e.target.closest('#backFeed')){ mobileView='feed'; render(); window.scrollTo(0,0); } });
-window.addEventListener('hashchange', ()=>{ if(authed) focusCard(true); });
+const goRoom = ()=>{ if(location.hash!=='#room') return; history.replaceState(null,'',location.pathname+location.search); openRoom(); };
+window.addEventListener('hashchange', ()=>{ if(authed && location.hash==='#room') return goRoom(); if(authed) focusCard(true); });
+{ const t=setInterval(()=>{ if(!authed) return; clearInterval(t); setTimeout(goRoom,300); }, 200); }
 document.addEventListener('visibilitychange', ()=>{ if(authed && document.visibilityState==='visible' && location.hash.startsWith('#card-')) focusCard(true); });
 
 async function healPush(){
